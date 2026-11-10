@@ -40,7 +40,10 @@ def test_calendar_needs_login():
     assert client.get("/calendar.html", follow_redirects=False).status_code == 303
 
     client.post("/auth/login", json={"email": "aliya@mail.kz", "password": "almaty2026"})
-    assert "month-grid" in client.get("/calendar.html").text
+    calendar = client.get("/calendar.html")
+    assert "month-grid" in calendar.text
+    # the browser must ask the server every time, or it shows its saved copy after logout
+    assert calendar.headers["cache-control"] == "no-store"
 
 
 if __name__ == "__main__":

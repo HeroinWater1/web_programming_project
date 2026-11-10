@@ -1,8 +1,7 @@
-// Student 1: calendar events, stored in our backend (FastAPI, /events). Used on both pages:
+// Student 1: the logged-in user's calendar events, stored in our backend (/events). Used on both pages:
 // calendar.html shows and edits them, index.html uses them for busy days and "Запланировать".
-
-const API_URL = "http://127.0.0.1:8000"; // where "uvicorn app.main:app" runs
-const USER_ID = 1; // demo user Алия: the login window has no logic yet, so everyone is user 1
+// The site and the API are one app, so paths like "/events" go to our own server.
+// currentUser comes from auth.js.
 
 const EVENT_TYPES = {
   study: { name: "Учёба", emoji: "📚" },
@@ -18,11 +17,11 @@ let events = [];
 // Every call to our backend goes through here
 async function api(path, options) {
   try {
-    return await getJson(API_URL + path, options);
+    return await getJson(path, options);
   } catch (error) {
     // fetch() throws a TypeError when it can't reach the server at all
     if (error instanceof TypeError) {
-      throw new Error("сервер almatyHelper не запущен (cd backend → uvicorn app.main:app --reload)");
+      throw new Error("сервер almatyHelper не отвечает (запусти: python run.py)");
     }
     throw error; // our API's own message: overlap, past date...
   }
@@ -42,7 +41,11 @@ function fromServer(event) {
 }
 
 async function loadEvents() {
-  const data = await api("/events?user_id=" + USER_ID);
+  if (!currentUser) {
+    events = []; // not logged in: no personal events
+    return;
+  }
+  const data = await api("/events?user_id=" + currentUser.id);
   events = data.map(fromServer);
 }
 
@@ -52,7 +55,7 @@ async function addEvent(date, title, time, end, type) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      user_id: USER_ID,
+      user_id: currentUser.id,
       title: title,
       date: date,
       start_time: time || null,

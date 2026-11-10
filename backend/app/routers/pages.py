@@ -35,4 +35,5 @@ def register_page():
 def calendar_page(session: str | None = Cookie(default=None)):
     if current_user(session) is None:
         return RedirectResponse("/login.html", status_code=303)
-    return FileResponse(ROOT / "calendar.html")
+    # no-store: the browser must ask us every time, otherwise it shows its saved copy even after logout
+    return FileResponse(ROOT / "calendar.html", headers={"Cache-Control": "no-store"})

@@ -621,47 +621,29 @@ button.link:hover {
   background: none;
 }
 
-/* ---------- Login window ---------- */
-dialog {
-  width: min(400px, 92vw);
-  padding: 28px;
-  border: none;
-  border-radius: 16px;
-  color: var(--ink);
-}
-
-dialog::backdrop {
-  background: rgba(31, 42, 68, 0.55);
+/* ---------- Login and register pages ---------- */
+.auth-page section {
+  max-width: 420px; /* a narrow form, left-aligned like the title above it */
 }
 
 form.login-form {
-  position: relative;
   flex-direction: column;
   align-items: stretch;
   margin: 0;
 }
 
-.login-form h2 {
+.auth-error {
   margin: 0;
+  min-height: 1.4em; /* keeps the button in place when a message appears */
+  color: var(--apple);
+  font-weight: 600;
 }
 
-.login-form .hint,
-.login-form p {
-  margin: 0;
-}
-
-button.close {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  padding: 4px 10px;
-  color: var(--mist);
-  background: none;
-}
-
-button.close:hover {
-  color: var(--ink);
-  background: #edf2f7;
+/* "👤 Name" + «Выйти», or «Войти» + «Регистрация», in the menu */
+.auth-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* ---------- Phone ---------- */

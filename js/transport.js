@@ -241,6 +241,11 @@ function renderTrip(place, car, bus) {
       alert("Этот день уже прошёл. Выбери сегодня или позже.");
       return;
     }
+    // The calendar is personal, so planning needs a login (auth.js)
+    if (!currentUser) {
+      document.getElementById("plan").innerHTML = "Войди, чтобы планировать: <a href='login.html'>Войти</a> или <a href='register.html'>создать аккаунт</a>.";
+      return;
+    }
     // events.js: warn if the day already has plans, but let the user decide
     const busy = eventsOn(date);
     if (busy.length > 0 && !confirm("В этот день уже есть: " + busy.map(event => event.title).join(", ") + ". Всё равно добавить?")) {

@@ -231,6 +231,7 @@ async function start() {
   renderAll();
   loadCalendarWeather();
   try {
+    await userReady; // auth.js: who is logged in (the server only shows this page to logged-in users)
     await loadEvents();
     renderAll();
   } catch (error) {

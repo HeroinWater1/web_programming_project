@@ -212,7 +212,9 @@ showGreeting();
 loadWeather();
 loadAirQuality();
 
-// Busy days come from our server (events.js). Whichever arrives last, the forecast or the events, redraws it.
-loadEvents()
+// Busy days come from our server (events.js), only for a logged-in user (auth.js).
+// Whichever arrives last, the forecast or the events, redraws it.
+userReady
+  .then(loadEvents)
   .then(renderForecast)
   .catch(error => console.log("События с сервера не загрузились: " + error.message));

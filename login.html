@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — almatyHelper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero hero-small">
+    <div class="hero-text">
+      <nav class="nav" aria-label="Меню">
+        <a class="brand" href="index.html">🍎 almatyHelper</a>
+        <div class="nav-links">
+          <a href="index.html">Главная</a>
+          <a href="index.html#from">Откуда</a>
+          <a href="index.html#weather">Погода</a>
+          <a href="index.html#places">Места</a>
+          <a href="index.html#route">Маршрут</a>
+          <a href="calendar.html">Календарь</a>
+          <!-- js/auth.js puts the user's name and «Выйти» here after login -->
+          <span id="auth-nav" class="auth-nav">
+            <a href="login.html" aria-current="page">Войти</a>
+            <a href="register.html">Регистрация</a>
+          </span>
+        </div>
+      </nav>
+      <h1>Вход</h1>
+      <p id="summary">Войди, чтобы видеть свой календарь и планировать поездки.</p>
+    </div>
+    <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="far" d="M0 160 V95 L90 60 L160 82 L250 22 L330 70 L420 38 L520 80 L600 12 L690 66 L780 42 L870 76 L960 28 L1050 72 L1130 50 L1200 74 V160 Z" />
+      <path class="near" d="M0 160 V128 L120 100 L220 120 L340 86 L450 120 L560 96 L680 126 L800 92 L910 122 L1030 102 L1120 122 L1200 106 V160 Z" />
+    </svg>
+  </header>
+
+  <!-- Nurdaulet: js/auth.js sends this form to the server -->
+  <main class="auth-page">
+    <section>
+      <form id="login-form" class="login-form">
+        <label>Email
+          <input type="email" id="login-email" required autocomplete="email" placeholder="you@mail.kz">
+        </label>
+        <label>Пароль
+          <input type="password" id="login-password" required autocomplete="current-password">
+        </label>
+        <p id="auth-error" class="auth-error" role="alert"></p>
+        <button type="submit">Войти</button>
+      </form>
+      <p class="muted">Нет аккаунта? <a href="register.html">Зарегистрируйся</a></p>
+    </section>
+  </main>
+
+  <footer>
+    Учебный проект студентов SDU.
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
