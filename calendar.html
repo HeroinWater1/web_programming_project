@@ -43,6 +43,7 @@
           <button type="button" id="next-month" class="secondary" aria-label="Следующий месяц">›</button>
         </div>
       </div>
+      <p id="server-note" class="no" role="alert" hidden></p>
       <div class="weekdays" aria-hidden="true">
         <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
       </div>
@@ -59,9 +60,15 @@
         <label>Что планируешь
           <input type="text" id="event-title" placeholder="Пары, встреча, кино…" required>
         </label>
-        <label>Время
-          <input type="time" id="event-time">
-        </label>
+        <div class="time-pair">
+          <label>С
+            <input type="time" id="event-time">
+          </label>
+          <label>До
+            <input type="time" id="event-end">
+          </label>
+        </div>
+        <p class="muted small-note">Без времени — событие на весь день.</p>
         <label>Тип
           <select id="event-type"></select>
         </label>
@@ -74,7 +81,7 @@
   </main>
 
   <footer>
-    Данные из Open-Meteo. Учебный проект студентов SDU.
+    События хранятся на нашем сервере (FastAPI), погода — Open-Meteo. Учебный проект студентов SDU.
   </footer>
 
   <!-- Login window: only the form, there is no account logic behind it yet -->

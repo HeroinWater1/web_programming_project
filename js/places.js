@@ -86,25 +86,35 @@ async function searchPlaces(query, category) {
     note.textContent = "Найдено в 2GIS: " + data.result.total + ", показываю " + places.length + "." + weatherTip;
     renderPlaces(places, "places-list");
   } catch (error) {
-    note.textContent = "⚠️ 2GIS недоступен (" + error.message + "). Показываю нашу подборку.";
-    loadBackupPlaces();
+    note.textContent = "⚠️ 2GIS недоступен (" + error.message + "). Показываю нашу подборку с сервера almatyHelper.";
+    try {
+      await loadBackupPlaces();
+    } catch (serverError) {
+      note.textContent = "⚠️ 2GIS недоступен, и наш сервер тоже: " + serverError.message;
+    }
   }
 }
 
-// Offline backup: our own list from data/locations.json
+// Our backend uses English categories; the page shows them in Russian
+const CATEGORY_NAMES = {
+  park: "Парк", nature: "Природа", mountains: "Горы", mall: "ТРЦ", street: "Улица",
+  sport: "Спорт", restaurant: "Ресторан", cafe: "Кафе", cinema: "Кино", museum: "Музей"
+};
+
+// Backup: places from our own backend (GET /places, best rating first). The rating is the average of the reviews there.
 async function loadBackupPlaces() {
-  const data = await getJson("data/locations.json");
-  const places = data.locations.map(location => ({
-    id: location.name,
-    name: location.name,
-    category: location.category,
-    rating: location.rating,
-    reviews: 0,
-    address: location.district + " район",
-    lat: location.coords.lat,
-    lon: location.coords.lon,
+  const data = await api("/places?sort_by=rating"); // api() is in events.js
+  const places = data.map(place => ({
+    id: "api-" + place.id, // must not clash with 2GIS ids in favorites
+    name: place.name,
+    category: CATEGORY_NAMES[place.category] || place.category,
+    rating: place.rating,
+    reviews: place.reviews_count,
+    address: place.district + " район",
+    lat: place.lat,
+    lon: place.lon,
     openText: "",
-    avgCheck: location.avg_check
+    avgCheck: place.avg_check
   }));
   renderPlaces(places, "places-list");
 }

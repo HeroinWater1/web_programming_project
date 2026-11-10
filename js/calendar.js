@@ -113,7 +113,7 @@ function renderDay() {
   const isPastDay = selectedDate < TODAY;
   document.getElementById("event-form").hidden = isPastDay;
   document.getElementById("past-note").hidden = !isPastDay;
-  // Today: the browser itself won't accept a time earlier than now
+  // Today: the browser itself won't accept a start time earlier than now
   document.getElementById("event-time").min = selectedDate === TODAY ? currentTime() : "";
 
   if (dayEvents.length === 0) {
@@ -125,18 +125,25 @@ function renderDay() {
     const item = document.createElement("li");
     item.className = "event " + event.type;
     item.innerHTML =
-      "<span class='time'>" + (event.time || "весь день") + "</span>" +
+      "<span class='time'>" + (event.time ? event.time + "–" + event.end : "весь день") + "</span>" +
       "<span>" + EVENT_TYPES[event.type].emoji + " " + escapeHtml(event.title) +
-      "<small>" + EVENT_TYPES[event.type].name + "</small></span>";
-    const button = document.createElement("button");
-    button.className = "small";
-    button.textContent = "✕";
-    button.setAttribute("aria-label", "Удалить «" + event.title + "»");
-    button.addEventListener("click", function () {
-      deleteEvent(event.id);
-      renderAll();
-    });
-    item.appendChild(button);
+      "<small>" + EVENT_TYPES[event.type].name + (event.tripId ? " · поездка №" + event.tripId : "") + "</small></span>";
+    // An event made by a trip belongs to that trip: the server refuses to delete it (409), so we show no button
+    if (!event.tripId) {
+      const button = document.createElement("button");
+      button.className = "small";
+      button.textContent = "✕";
+      button.setAttribute("aria-label", "Удалить «" + event.title + "»");
+      button.addEventListener("click", async function () {
+        try {
+          await deleteEvent(event.id);
+          renderAll();
+        } catch (error) {
+          alert("Не удалось удалить: " + error.message);
+        }
+      });
+      item.appendChild(button);
+    }
     list.appendChild(item);
   }
 }
@@ -200,22 +207,37 @@ for (const key in EVENT_TYPES) {
   document.getElementById("event-type").appendChild(option);
 }
 
-document.getElementById("event-form").addEventListener("submit", function (e) {
+document.getElementById("event-form").addEventListener("submit", async function (e) {
   e.preventDefault();
-  const added = addEvent(
-    selectedDate,
-    document.getElementById("event-title").value,
-    document.getElementById("event-time").value,
-    document.getElementById("event-type").value
-  );
-  // can still happen if the page stayed open and the chosen time has passed meanwhile
-  if (!added) {
-    alert("Это время уже прошло. Выбери время позже или другой день.");
+  const time = document.getElementById("event-time").value;
+  const end = document.getElementById("event-end").value;
+  if ((time === "") !== (end === "")) {
+    alert("Укажи и начало, и конец — или оставь оба пустыми, если событие на весь день.");
+    return;
+  }
+  try {
+    // the server checks the rules: not in the past, end after start, no overlap with other events
+    await addEvent(selectedDate, document.getElementById("event-title").value, time, end, document.getElementById("event-type").value);
+  } catch (error) {
+    alert("Не получилось добавить: " + error.message);
     return;
   }
   e.target.reset();
   renderAll();
 });
 
-renderAll();
-loadCalendarWeather();
+// Start: draw the empty calendar right away, then fill it when the events arrive from the server
+async function start() {
+  renderAll();
+  loadCalendarWeather();
+  try {
+    await loadEvents();
+    renderAll();
+  } catch (error) {
+    const note = document.getElementById("server-note");
+    note.textContent = "⚠️ События не загрузились: " + error.message;
+    note.hidden = false;
+  }
+}
+
+start();

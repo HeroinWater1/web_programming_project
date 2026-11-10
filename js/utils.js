@@ -10,7 +10,9 @@ async function getJson(url, options) {
   if (response.status === 204) return null;
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || "ошибка " + response.status);
+    // our backend and 2GIS send {"message": ...}; FastAPI validation errors (422) send {"detail": [{"msg": ...}]}
+    const detail = Array.isArray(data.detail) ? data.detail[0].msg : data.detail;
+    throw new Error(data.message || detail || "ошибка " + response.status);
   }
   return data;
 }

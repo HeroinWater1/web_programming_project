@@ -102,7 +102,23 @@ Two pages:
 
 Both pages have a «Войти» (log in) window. It is only the form, with no account logic behind it.
 
-Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. The website works on its own, using external APIs and `localStorage`; it doesn't call our backend.
+Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. **The website is connected to our backend:** calendar events and the backup place list come from the API (see below). Weather, 2GIS places and routes come from external APIs, and favorites stay in `localStorage`.
+
+### 🔌 How the website uses the API
+
+| On the site | API call | File |
+|---|---|---|
+| Calendar page opens, main page forecast marks busy days | `GET /events?user_id=1` | `js/events.js` → `loadEvents()` |
+| Calendar: «Добавить в этот день» | `POST /events` (the server refuses past dates and overlapping times, and the page shows its message) | `js/events.js` → `addEvent()` |
+| Calendar: ✕ on an event | `DELETE /events/{id}` | `js/events.js` → `deleteEvent()` |
+| Main page: «Запланировать» on a route | `POST /events` (type `trip`, all day) | `js/transport.js` |
+| Main page: 2GIS doesn't answer | `GET /places?sort_by=rating` (ratings from our reviews) | `js/places.js` → `loadBackupPlaces()` |
+
+- The login window has no logic yet, so the site always acts as **demo user 1** (`USER_ID` in `js/events.js`).
+- The API address is `API_URL` in `js/events.js` (`http://127.0.0.1:8000`).
+- The website runs on another address than the API (Live Server: port 5500), so the API allows it with **CORS** (`backend/app/main.py`).
+- Trips planned through the API (`POST /trips`) appear in the calendar too, without a ✕: they can only change through the trip.
+- If the API isn't running, the calendar says so; the rest of the site still works.
 
 ## ✨ Features
 
@@ -117,10 +133,10 @@ Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no fram
 | 🚗 Taxi time with real traffic jams + price | 2GIS Routing (car) + `data/traffic.json` |
 | 🚌 Bus route: which bus, where to get on and off | 2GIS Public Transport API |
 | 💰 Budget table: round trip + average bill, what's left | our own calculation |
-| 📅 Month calendar: several events per day with time and type, weather for 14 days in the cells, upcoming events, month stats | `localStorage` + Open-Meteo |
-| 🔗 «Запланировать» on a route adds it to the calendar and links to that day (`calendar.html#2026-11-05`) | `localStorage` |
+| 📅 Month calendar: several events per day with start and end time and type, weather for 14 days in the cells, upcoming events, month stats | **our API** (`/events`) + Open-Meteo |
+| 🔗 «Запланировать» on a route adds it to the calendar and links to that day (`calendar.html#2026-11-05`) | **our API** (`POST /events`) |
 | 🔑 Login window (form only, no logic) | `<dialog>` |
-| 🛟 If 2GIS fails, places come from our own list | `data/locations.json` |
+| 🛟 If 2GIS fails, places come from our own list | **our API** (`GET /places`) |
 
 ### How the files talk to each other
 
@@ -143,6 +159,7 @@ utils.js → events.js → calendar.js   (same events in localStorage, so both p
 
 ## 🚀 How to run the website
 
+0. Start the API first (see **How to run** above): `cd backend` → `uvicorn app.main:app --reload`. Keep it running.
 1. Copy `js/config.example.js` to `js/config.js` and put your 2GIS key there (get one at dev.2gis.com).
    The browser can't read `.env`, which is why the key lives in `js/config.js`.
 2. `fetch()` doesn't work from `file://`, so open the site through a small server:
@@ -162,6 +179,6 @@ almatyHelper/
 ├── css/style.css
 ├── js/                   # website scripts
 └── data/                 # shared by the website and the API
-    ├── locations.json    # places (API demo data, website backup list)
+    ├── locations.json    # places (the API's demo data)
     └── traffic.json      # rush hours, price multipliers, fares, speeds
 ```

@@ -211,3 +211,8 @@ async function loadAirQuality() {
 showGreeting();
 loadWeather();
 loadAirQuality();
+
+// Busy days come from our server (events.js). Whichever arrives last, the forecast or the events, redraws it.
+loadEvents()
+  .then(renderForecast)
+  .catch(error => console.log("События с сервера не загрузились: " + error.message));

@@ -537,7 +537,7 @@ main.calendar-page {
 /* one color per event type, used in the grid and in the day panel */
 .study { --type: #3a6ea5; background: #e6eef7; }
 .work  { --type: #1f2a44; background: #e4e7ee; }
-.meet  { --type: #c8313e; background: #f9e4e6; }
+.meeting { --type: #c8313e; background: #f9e4e6; }
 .trip  { --type: #2f6b4f; background: #e4f0ea; }
 .other { --type: #5d6b82; background: #eceff3; }
 
@@ -567,7 +567,7 @@ main.calendar-page {
 
 .event {
   display: grid;
-  grid-template-columns: 70px 1fr auto;
+  grid-template-columns: 96px 1fr auto;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
@@ -589,6 +589,18 @@ main.calendar-page {
 form.event-form {
   flex-direction: column;
   align-items: stretch;
+}
+
+/* start and end time side by side */
+.time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.small-note {
+  margin: -6px 0 0;
+  font-size: 0.85rem;
 }
 
 .upcoming li {

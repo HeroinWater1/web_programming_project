@@ -230,7 +230,7 @@ function renderTrip(place, car, bus) {
     "<h3>🚌 Как доехать на автобусе" + (bus ? " (~" + bus.minutes + " мин)" : "") + "</h3>" + steps +
     "<div class='plan' id='plan'><input type='date' id='plan-date' min='" + toIsoDate(new Date()) + "' aria-label='Дата'> <button id='plan-button'>📅 Запланировать</button></div>";
 
-  document.getElementById("plan-button").addEventListener("click", function () {
+  document.getElementById("plan-button").addEventListener("click", async function () {
     const date = document.getElementById("plan-date").value;
     if (date === "") {
       alert("Выбери дату");
@@ -246,7 +246,13 @@ function renderTrip(place, car, bus) {
     if (busy.length > 0 && !confirm("В этот день уже есть: " + busy.map(event => event.title).join(", ") + ". Всё равно добавить?")) {
       return;
     }
-    addEvent(date, place.name, "", "trip");
+    try {
+      // saved on our server (events.js → POST /events), as an all-day event; the API allows titles up to 80 characters
+      await addEvent(date, place.name.slice(0, 80), "", "", "trip");
+    } catch (error) {
+      alert("Не получилось запланировать: " + error.message);
+      return;
+    }
     renderForecast(); // weather.js: the day is busy now
     document.getElementById("plan").innerHTML =
       "✅ Добавлено на " + dayName(date) + ". <a href='calendar.html#" + date + "'>Открыть в календаре</a>";
