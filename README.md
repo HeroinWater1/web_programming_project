@@ -2,26 +2,28 @@
 
 A city helper for people who live in Almaty: plan your days, find places, and know what a trip will cost before you go.
 
-The project has two parts:
-- **`backend/`: the REST API (Python, FastAPI, Pydantic).** This is the team assignment.
-- **The website** (`index.html`, `calendar.html`): plain HTML, CSS and JavaScript with live weather, 2GIS places and routes.
-
----
-
-# ⚙️ Backend: almatyHelper REST API
+**One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up and login.
 
 ## 🚀 How to run
 
 ```bash
-cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+python run.py
 ```
 
-Open **http://127.0.0.1:8000/docs** (Swagger UI) to try every endpoint.
-Data is kept in memory and resets on every restart. Demo data is loaded on start: users **1** (Алия) and **2** (Тимур), 8 places, 3 reviews, 1 favorite.
+Then open **http://127.0.0.1:8000**. You can also double-click `run.py`.
+The same with uvicorn directly, from the project folder: `uvicorn app.main:app --reload --app-dir backend`.
 
-Run the tests (from `backend/`): `python -m tests.test_api`. All 16 tests cover successful, invalid and conflicting requests. `pytest` works too, if installed.
+- **Swagger UI** (every API endpoint): http://127.0.0.1:8000/docs
+- **Demo accounts:** `aliya@mail.kz` and `timur@mail.kz`, password `almaty2026`. Or register your own.
+- **Data** is kept in memory and saved to `data/db.json` after every change. On first start that file is created with the demo data (2 users, 8 places, 3 reviews, 1 favorite). Delete it to start fresh.
+- **2GIS key** (places and routes on the home page): copy `js/config.example.js` to `js/config.js` and put your key there (dev.2gis.com). Without it, the site still works and shows our own place list.
+
+**Tests** (from `backend/`): `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_pages`, `python -m tests.test_storage`. They use a temp file, never your `data/db.json`. `pytest` works too, if installed.
+
+---
+
+# ⚙️ Backend: REST API
 
 ## 🧭 The three workflows
 
@@ -31,11 +33,20 @@ Run the tests (from `backend/`): `python -m tests.test_api`. All 16 tests cover 
 | 2 | **Places** (places + reviews + favorites) | Search by category, name, max price, min rating; sort by rating, price or distance. A place's rating is the average of its reviews. One review per user per place. A place name is unique. A place used by trips can't be deleted. |
 | 3 | **Trips and budget** (users + places + events) | Price quote: distance × road factor, rush hour and weather multipliers (`data/traffic.json`). Walking only up to 3 km. A trip must fit the user's **monthly budget**. Planning a trip **creates a calendar event**, so it can't overlap other plans. Status: `planned` → `completed` (not before its day) or `cancelled` (frees the calendar). Finished trips never change again. |
 
+**Sign-up and login:**
+- The password must be at least 8 characters, and the email can't be taken already.
+- Passwords are stored only as a SHA-256 hash, never as typed.
+- Login keeps a random token in the `session` cookie. Logout ends it.
+- `calendar.html` is only for logged-in users; others are sent to the login page.
+
 ## 📡 Endpoints
 
 | Method | Path | What it does |
 |---|---|---|
-| POST, GET | `/users` | Register / list users |
+| POST | `/auth/register` | Sign up (name, email, password) and log in |
+| POST | `/auth/login`, `/auth/logout` | Log in (sets the `session` cookie) / log out |
+| GET | `/auth/me` | Who is logged in (401 if nobody) |
+| POST, GET | `/users` | Create / list users |
 | GET, PATCH, DELETE | `/users/{user_id}` | One user |
 | POST, GET | `/events` | Add an event / list with `?user_id=&date_from=&date_to=&type=` |
 | GET, PATCH, DELETE | `/events/{event_id}` | One event |
@@ -57,6 +68,7 @@ Run the tests (from `backend/`): `python -m tests.test_api`. All 16 tests cover 
 |---|---|---|
 | 200 / 201 / 204 | OK / created / deleted | the resource / nothing |
 | 400 | A business rule is broken (past date, over budget, too far to walk) | `{"error": "business_rule", "message": "..."}` |
+| 401 | Not logged in, or wrong email or password | `{"error": "unauthorized", "message": "Wrong email or password"}` |
 | 404 | The id doesn't exist | `{"error": "not_found", "message": "User 99 not found"}` |
 | 409 | Clash with existing data (duplicate, overlap, wrong status) | `{"error": "conflict", "message": "..."}` |
 | 422 | Wrong types or constraints (Pydantic) | FastAPI's list of field errors |
@@ -64,23 +76,24 @@ Run the tests (from `backend/`): `python -m tests.test_api`. All 16 tests cover 
 ## 🏗️ Architecture
 
 ```
+run.py                   # starts the app: python run.py
+requirements.txt
 backend/
-├── requirements.txt
 ├── app/
-│   ├── main.py          # creates the app, adds the routers, turns our errors into JSON
-│   ├── database.py      # in-memory "tables" (dicts) + demo data (seed)
-│   ├── errors.py        # NotFoundError (404), ConflictError (409), BusinessRuleError (400)
-│   ├── utils.py         # Almaty time, distance, time helpers
+│   ├── main.py          # creates the app, loads the data, saves after changes, website folders
+│   ├── database.py      # "tables" (dicts) + data/db.json load/save + demo data (seed)
+│   ├── errors.py        # NotFoundError (404), UnauthorizedError (401), ConflictError (409), BusinessRuleError (400)
+│   ├── utils.py         # Almaty time, distance, password hash
 │   ├── schemas/         # Pydantic models: what requests and responses look like
-│   │   └── users.py  events.py  places.py  trips.py  common.py
+│   │   └── auth.py  users.py  events.py  places.py  trips.py  common.py
 │   ├── services/        # business logic: all the rules live here
-│   │   └── users.py  events.py  places.py  trips.py
+│   │   └── auth.py  users.py  events.py  places.py  trips.py
 │   └── routers/         # endpoints only: take the request → call a service → return
-│       └── users.py  events.py  places.py  trips.py
-└── tests/test_api.py
+│       └── auth.py  users.py  events.py  places.py  trips.py  pages.py (the website's pages)
+└── tests/               # test_api.py  test_auth.py  test_pages.py  test_storage.py
 ```
 
-A request goes **router → service → database**. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no logic.
+A request goes **router → service → database**. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no logic. After every POST, PATCH or DELETE, `main.py` saves all data to `data/db.json`.
 
 ## 👥 Who did what
 
@@ -88,44 +101,42 @@ A request goes **router → service → database**. When a rule is broken, the s
 |---|---|---|
 | **Sakhi** | Workflow 1: `schemas/`, `services/`, `routers/` `users.py` + `events.py` | `calendar.html`, `js/calendar.js`, `js/events.js` |
 | **Akzhol** | Workflow 2: `schemas/`, `services/`, `routers/` `places.py` | `index.html`, `js/weather.js`, `js/places.js` |
-| **Nurdaulet** | Workflow 3: `schemas/`, `services/`, `routers/` `trips.py` + `main.py`, `errors.py`, `database.py`, `utils.py` | `js/transport.js`, `js/utils.js`, `css/style.css`, login `<dialog>` |
+| **Nurdaulet** | Workflow 3: `schemas/`, `services/`, `routers/` `trips.py`; sign-up and login (`auth.py` ×3, `routers/pages.py`); the core: `main.py`, `database.py`, `errors.py`, `utils.py`, `run.py` | `login.html`, `register.html`, `js/auth.js`, `js/transport.js`, `js/utils.js`, `css/style.css` |
 
-📖 The presentation guide (files, line numbers, Swagger demo steps, likely questions) is in [STUDENTS.md](STUDENTS.md).
+📖 The presentation guide (files, line numbers, demo steps, likely questions) is in [STUDENTS.md](STUDENTS.md).
 
 ---
 
-# 🌐 Website (frontend)
+# 🌐 Website
 
-Two pages:
-- `index.html`: weather, places, routes and budget. The menu has anchors to each part: `#from`, `#weather`, `#places`, `#route`
-- `calendar.html`: a month calendar with weather in the days
+Four pages share one menu: Главная, Откуда, Погода, Места, Маршрут, Календарь, and Войти / Регистрация (or «👤 Name» and «Выйти» when logged in).
+- `index.html`: weather, places, routes and budget. Anyone can open it; «Запланировать» needs a login.
+- `calendar.html`: your month calendar, with weather in the days. **Logged-in users only.**
+- `login.html`, `register.html`: the forms. After success you land on Главная.
 
-Both pages have a «Войти» (log in) window. It is only the form, with no account logic behind it.
-
-Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. **The website is connected to our backend:** calendar events and the backup place list come from the API (see below). Weather, 2GIS places and routes come from external APIs, and favorites stay in `localStorage`.
+Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. The pages and the API come from the same server, so the browser sends the `session` cookie with every request by itself.
 
 ### 🔌 How the website uses the API
 
 | On the site | API call | File |
 |---|---|---|
-| Calendar page opens, main page forecast marks busy days | `GET /events?user_id=1` | `js/events.js` → `loadEvents()` |
+| Every page opens: who is logged in? | `GET /auth/me` | `js/auth.js` |
+| Login / register forms, «Выйти» | `POST /auth/login`, `/auth/register`, `/auth/logout` | `js/auth.js` |
+| Calendar page opens, main page forecast marks busy days | `GET /events?user_id=<you>` | `js/events.js` → `loadEvents()` |
 | Calendar: «Добавить в этот день» | `POST /events` (the server refuses past dates and overlapping times, and the page shows its message) | `js/events.js` → `addEvent()` |
 | Calendar: ✕ on an event | `DELETE /events/{id}` | `js/events.js` → `deleteEvent()` |
 | Main page: «Запланировать» on a route | `POST /events` (type `trip`, all day) | `js/transport.js` |
 | Main page: 2GIS doesn't answer | `GET /places?sort_by=rating` (ratings from our reviews) | `js/places.js` → `loadBackupPlaces()` |
 
-- The login window has no logic yet, so the site always acts as **demo user 1** (`USER_ID` in `js/events.js`).
-- The API address is `API_URL` in `js/events.js` (`http://127.0.0.1:8000`).
-- The website runs on another address than the API (Live Server: port 5500), so the API allows it with **CORS** (`backend/app/main.py`).
-- Trips planned through the API (`POST /trips`) appear in the calendar too, without a ✕: they can only change through the trip.
-- If the API isn't running, the calendar says so; the rest of the site still works.
+Trips planned through the API (`POST /trips`) appear in the calendar too, without a ✕: they can only change through the trip.
 
 ## ✨ Features
 
 | Feature | Where the data comes from |
 |---|---|
+| 🔑 Sign-up, login, logout; the calendar is private | **our API** (`/auth/*`) |
 | 🌡️ Weather now, outfit tips, sunset time | Open-Meteo (free, no key) |
-| 📆 5-day forecast + best free day for a walk (uses the calendar) | Open-Meteo |
+| 📆 5-day forecast + best free day for a walk (uses your calendar) | Open-Meteo |
 | 💨 Air quality (AQI, PM2.5) | Open-Meteo Air Quality |
 | 📍 Your address → coordinates, or the browser's location | 2GIS Geocoder / `navigator.geolocation` |
 | 🗺️ Places by category or free search: rating, reviews, open now, distance, budget check | 2GIS Places API |
@@ -135,7 +146,6 @@ Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no fram
 | 💰 Budget table: round trip + average bill, what's left | our own calculation |
 | 📅 Month calendar: several events per day with start and end time and type, weather for 14 days in the cells, upcoming events, month stats | **our API** (`/events`) + Open-Meteo |
 | 🔗 «Запланировать» on a route adds it to the calendar and links to that day (`calendar.html#2026-11-05`) | **our API** (`POST /events`) |
-| 🔑 Login window (form only, no logic) | `<dialog>` |
 | 🛟 If 2GIS fails, places come from our own list | **our API** (`GET /places`) |
 
 ### How the files talk to each other
@@ -146,6 +156,7 @@ They are plain `<script>` tags loaded in order, so a variable or function from a
 index.html:
 config.js    → KEYS                (2GIS key)
 utils.js     → getJson, escapeHtml, distanceKm, ALMATY
+auth.js      → currentUser, userReady  → events.js (whose events), transport.js (login needed to plan)
 events.js    → events, eventsOn(), addEvent()  → weather.js (busy days), transport.js ("Запланировать")
 weather.js   → currentWeather      → places.js (rain tip), transport.js (taxi price)
              → renderForecast()    ← transport.js calls it after "Запланировать"
@@ -153,32 +164,26 @@ transport.js → userPoint           → places.js (distance, "ближе ко �
              → showTrip(place)     ← places.js "Маршрут" button
 places.js
 
-calendar.html:
-utils.js → events.js → calendar.js   (same events in localStorage, so both pages see the same plans)
+calendar.html:  utils.js → auth.js → events.js → calendar.js
+login.html, register.html:  utils.js → auth.js
 ```
 
-## 🚀 How to run the website
-
-0. Start the API first (see **How to run** above): `cd backend` → `uvicorn app.main:app --reload`. Keep it running.
-1. Copy `js/config.example.js` to `js/config.js` and put your 2GIS key there (get one at dev.2gis.com).
-   The browser can't read `.env`, which is why the key lives in `js/config.js`.
-2. `fetch()` doesn't work from `file://`, so open the site through a small server:
-   - **VS Code**: the **Live Server** extension → right-click `index.html` → *Open with Live Server*
-   - or in a terminal: `npx serve .`
-
-⚠️ In a frontend-only site, anyone can see the key in DevTools. `js/config.js` is in `.gitignore`.
-Don't push it, and don't put a paid key in it.
+⚠️ The 2GIS key in `js/config.js` is visible in the browser. `js/config.js` is in `.gitignore`: don't push it, and don't put a paid key in it.
 
 ## 📁 Project structure
 
 ```
 almatyHelper/
-├── backend/              # REST API (see above)
-├── index.html            # main page
-├── calendar.html         # calendar page
+├── run.py                # python run.py → http://127.0.0.1:8000
+├── requirements.txt
+├── backend/              # FastAPI app (see above)
+├── index.html            # home page
+├── calendar.html         # calendar page (login needed)
+├── login.html, register.html
 ├── css/style.css
 ├── js/                   # website scripts
-└── data/                 # shared by the website and the API
-    ├── locations.json    # places (the API's demo data)
+└── data/
+    ├── db.json           # all data, created on first start (not in git)
+    ├── locations.json    # places for the demo data
     └── traffic.json      # rush hours, price multipliers, fares, speeds
 ```
