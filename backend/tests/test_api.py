@@ -4,13 +4,19 @@ Run from the backend folder:   python -m tests.test_api     (or: pytest, if inst
 Each test starts from the same demo data (database.seed()).
 """
 
+import tempfile
 from datetime import timedelta
-
-from fastapi.testclient import TestClient
+from pathlib import Path
 
 from app import database as db
-from app.main import app
-from app.utils import now_in_almaty
+
+# Point the database at a temp file BEFORE the app starts, so tests never touch the real data/db.json
+db.DB_FILE = Path(tempfile.gettempdir()) / "almatyhelper-test-db.json"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+from app.utils import now_in_almaty  # noqa: E402
 
 client = TestClient(app)
 

@@ -1,14 +1,17 @@
-"""In-memory storage: plain Python dicts. Everything resets when the server restarts.
+"""Storage: plain Python dicts in memory, saved to data/db.json so nothing is lost on restart.
 
 Each table is {id: record}. Records are dicts, so services read and change them like record["name"].
+start() loads the file when the app starts (or creates it from the demo data),
+and main.py calls save() after every request that changes something.
 """
 
 import json
-from datetime import datetime
+from datetime import date, datetime, time
 from pathlib import Path
 
 # The same data folder the website uses
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DB_FILE = DATA_DIR / "db.json"
 
 users: dict[int, dict] = {}
 events: dict[int, dict] = {}
@@ -21,6 +24,46 @@ favorites: set[tuple[int, int]] = set()  # pairs (user_id, place_id)
 traffic: dict = json.loads((DATA_DIR / "traffic.json").read_text(encoding="utf-8"))
 
 _last_ids: dict[str, int] = {}
+
+TABLES = {"users": users, "events": events, "places": places, "reviews": reviews, "trips": trips}
+
+# JSON keeps dates and times as text; these fields are turned back into Python types on load
+TYPED_FIELDS = {
+    "events": {"date": date.fromisoformat, "start_time": time.fromisoformat, "end_time": time.fromisoformat},
+    "trips": {"date": date.fromisoformat, "start_time": time.fromisoformat},
+    "reviews": {"created_at": datetime.fromisoformat},
+}
+
+
+def save() -> None:
+    """Write every table to data/db.json (default=str turns dates and times into text)."""
+    data = {name: list(table.values()) for name, table in TABLES.items()}
+    data["favorites"] = sorted(favorites)
+    DB_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+
+
+def load() -> None:
+    """Read data/db.json back into the tables."""
+    data = json.loads(DB_FILE.read_text(encoding="utf-8"))
+    for name, table in TABLES.items():
+        table.clear()
+        for record in data[name]:
+            for field, parse in TYPED_FIELDS.get(name, {}).items():
+                if record[field] is not None:
+                    record[field] = parse(record[field])
+            table[record["id"]] = record
+        _last_ids[name] = max(table, default=0)  # new ids continue after the loaded ones
+    favorites.clear()
+    favorites.update(tuple(pair) for pair in data["favorites"])
+
+
+def start() -> None:
+    """Called once when the app starts: load the file, or create it from the demo data on first start."""
+    if DB_FILE.exists():
+        load()
+    else:
+        seed()
+        save()
 
 
 def next_id(table: str) -> int:
@@ -79,6 +122,3 @@ def seed() -> None:
         }
 
     favorites.add((1, 2))
-
-
-seed()

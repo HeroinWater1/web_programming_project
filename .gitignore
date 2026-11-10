@@ -3,3 +3,4 @@ js/config.js
 __pycache__/
 .venv/
 .pytest_cache/
+data/db.json

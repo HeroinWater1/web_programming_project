@@ -162,7 +162,7 @@ def update_trip_status(trip_id: int, data: TripStatusUpdate) -> dict:
     """planned → completed or cancelled. Finished trips never change again."""
     trip = get_trip(trip_id)
     if trip["status"] != TripStatus.planned:
-        raise ConflictError(f"Trip {trip_id} is already {trip['status'].value}; only planned trips can change")
+        raise ConflictError(f"Trip {trip_id} is already {TripStatus(trip['status']).value}; only planned trips can change")
     if data.status == TripStatus.planned:
         raise ConflictError(f"Trip {trip_id} is already planned")
     if data.status == TripStatus.completed and trip["date"] > now_in_almaty().date():
