@@ -31,6 +31,12 @@ def register_page():
     return FileResponse(ROOT / "register.html")
 
 
+@router.get("/data/traffic.json")
+def traffic_data():
+    """The only file from data/ the website needs (js/transport.js). The rest of data/, like db.json, stays private."""
+    return FileResponse(ROOT / "data" / "traffic.json")
+
+
 @router.get("/calendar.html")
 def calendar_page(session: str | None = Cookie(default=None)):
     if current_user(session) is None:

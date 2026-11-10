@@ -41,8 +41,9 @@ app.include_router(places.router)
 app.include_router(trips.router)
 app.include_router(pages.router)
 
-# The website's files. Only these folders are public, never the whole project (that would show the Python code).
-for folder in ("css", "js", "data"):
+# The website's files. Only these folders are public, never the whole project (that would show the Python code)
+# and never data/ (db.json there has every user's data; pages.py serves the one file the site needs from it).
+for folder in ("css", "js"):
     app.mount(f"/{folder}", StaticFiles(directory=pages.ROOT / folder), name=folder)
 
 

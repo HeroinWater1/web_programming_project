@@ -28,7 +28,8 @@ def test_home_and_files():
     assert home.headers["content-type"].startswith("text/html") and 'id="greeting"' in home.text
     for url in ("/index.html", "/css/style.css", "/js/events.js", "/data/traffic.json", "/docs"):
         assert client.get(url).status_code == 200, url
-    for url in ("/backend/app/main.py", "/README.md", "/run.py"):  # only the website folders are public
+    # only the website's files are public; never the code, and never db.json (it has every user's data)
+    for url in ("/backend/app/main.py", "/README.md", "/run.py", "/data/db.json", "/data/locations.json"):
         assert client.get(url).status_code == 404, url
 
 
