@@ -1,0 +1,717 @@
+/* almatyHelper: daylight over the Alatau. One font (Nunito), colors named after the city. */
+:root {
+  --snow: #f5f8fa;     /* page background */
+  --ink: #1f2a44;      /* text */
+  --mist: #5d6b82;     /* secondary text */
+  --line: #dde5ee;     /* borders */
+  --sky: #3a6ea5;      /* links */
+  --apple: #c8313e;    /* main buttons, Almaty = city of apples */
+  --pine: #2f6b4f;     /* good news */
+  --sun: #a8650a;      /* warnings */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* the hidden attribute must win over rules like "form { display: flex }" */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--snow);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+}
+
+h3 {
+  margin: 28px 0 12px;
+  font-size: 1.15rem;
+}
+
+a {
+  color: var(--sky);
+}
+
+.muted {
+  color: var(--mist);
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--mist);
+}
+
+.ok { color: var(--pine); }
+.no { color: var(--apple); }
+
+:focus-visible {
+  outline: 3px solid var(--apple);
+  outline-offset: 2px;
+}
+
+/* ---------- Hero: the sky over Almaty ---------- */
+.hero {
+  position: relative;
+  padding: 32px 24px 120px;
+  background: linear-gradient(180deg, #7db9ea, #dceefb); /* day, the default */
+}
+
+body.sky-morning .hero { background: linear-gradient(180deg, #fbd3b0, #a9d2f2); }
+body.sky-evening .hero { background: linear-gradient(180deg, #b4544d, #3b3a73); color: white; }
+body.sky-night .hero   { background: linear-gradient(180deg, #141c33, #34406b); color: white; }
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ---------- Menu (inside the sky, same on both pages) ---------- */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.brand {
+  font-weight: 800;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  font-weight: 600;
+}
+
+.nav-links button {
+  padding: 6px 16px;
+}
+
+/* anchors from the menu scroll smoothly, unless the user asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+section {
+  scroll-margin-top: 16px;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  margin: 0 0 12px;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  letter-spacing: -0.02em;
+}
+
+#summary {
+  max-width: 34em;
+  margin: 0 0 24px;
+  font-size: 1.2rem;
+}
+
+.ridge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 120px;
+}
+
+.ridge .far  { fill: rgba(255, 255, 255, 0.4); }
+.ridge .near { fill: var(--snow); }
+
+/* ---------- Status chips ---------- */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.chip.good { box-shadow: inset 3px 0 0 var(--pine); }
+.chip.warn { box-shadow: inset 3px 0 0 #e39b20; }
+.chip.bad  { box-shadow: inset 3px 0 0 var(--apple); }
+
+/* ---------- Page ---------- */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+section {
+  padding: 40px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+section:last-child {
+  border-bottom: none;
+}
+
+footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+/* ---------- Forms ---------- */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+}
+
+#address,
+#search {
+  min-width: 300px;
+}
+
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  color: white;
+  background: var(--apple);
+  cursor: pointer;
+}
+
+button:hover {
+  background: #a92633;
+}
+
+button.secondary,
+button.small,
+button.category {
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+}
+
+button.secondary:hover,
+button.small:hover,
+button.category:hover {
+  background: #edf2f7;
+}
+
+button.small {
+  padding: 2px 10px;
+}
+
+/* ---------- Weather ---------- */
+.weather-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 24px;
+  align-items: start;
+}
+
+#weather-info p {
+  margin: 4px 0;
+}
+
+.big {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#outfit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#outfit li {
+  margin: 0 0 10px;
+}
+
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  background: white;
+}
+
+.day .emoji {
+  margin: 4px 0;
+  font-size: 2rem;
+}
+
+.day small {
+  color: var(--mist);
+}
+
+.day.best {
+  border: 2px solid var(--pine);
+  background: #eef6f1;
+}
+
+.day.busy {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.6;
+}
+
+#best-day {
+  font-weight: 700;
+  color: var(--pine);
+}
+
+/* ---------- Places ---------- */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button.category {
+  border-radius: 999px;
+}
+
+button.category.active {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+
+.place h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.place p {
+  margin: 3px 0;
+  font-size: 0.95rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+/* ---------- Trip ---------- */
+#trip h3 {
+  margin-top: 0;
+}
+
+table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-weight: 600;
+  color: var(--mist);
+}
+
+.steps li {
+  margin: 6px 0;
+}
+
+.plan {
+  margin-top: 16px;
+}
+
+/* ---------- Calendar page ---------- */
+.hero-small {
+  padding-bottom: 100px;
+}
+
+main.calendar-page {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 32px;
+  align-items: start;
+  max-width: 1120px;
+  padding-top: 8px;
+}
+
+.calendar-page section {
+  padding: 0;
+  border: none;
+}
+
+.month-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.month-head h2::first-letter {
+  text-transform: uppercase; /* "ноябрь 2026" → "Ноябрь 2026" */
+}
+
+.month-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.weekdays,
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.weekdays {
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mist);
+  text-align: center;
+}
+
+/* each day is a button, so these rules also undo the red button style */
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-height: 96px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--ink);
+  background: white;
+  overflow: hidden;
+}
+
+.cell:hover {
+  background: #edf2f7;
+}
+
+.cell.past {
+  background: transparent;
+  color: var(--mist);
+}
+
+.cell.today .num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: white;
+  background: var(--apple);
+}
+
+.cell.selected {
+  border: 2px solid var(--ink);
+}
+
+.num {
+  font-weight: 800;
+}
+
+.wx {
+  font-size: 0.8rem;
+  color: var(--mist);
+}
+
+.tag,
+.more {
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.more {
+  color: var(--mist);
+}
+
+/* one color per event type, used in the grid and in the day panel */
+.study { --type: #3a6ea5; background: #e6eef7; }
+.work  { --type: #1f2a44; background: #e4e7ee; }
+.meet  { --type: #c8313e; background: #f9e4e6; }
+.trip  { --type: #2f6b4f; background: #e4f0ea; }
+.other { --type: #5d6b82; background: #eceff3; }
+
+.day-panel {
+  position: sticky;
+  top: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+
+#day-title {
+  font-size: 1.3rem;
+}
+
+#day-title::first-letter {
+  text-transform: uppercase;
+}
+
+.day-events,
+.upcoming {
+  margin: 12px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-left: 4px solid var(--type);
+  border-radius: 8px;
+}
+
+.event small {
+  display: block;
+  color: var(--mist);
+}
+
+.time {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+form.event-form {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.upcoming li {
+  margin-bottom: 6px;
+}
+
+/* a button that looks like a link */
+button.link {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+  color: var(--sky);
+  background: none;
+}
+
+button.link:hover {
+  text-decoration: underline;
+  background: none;
+}
+
+/* ---------- Login window ---------- */
+dialog {
+  width: min(400px, 92vw);
+  padding: 28px;
+  border: none;
+  border-radius: 16px;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgba(31, 42, 68, 0.55);
+}
+
+form.login-form {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0;
+}
+
+.login-form h2 {
+  margin: 0;
+}
+
+.login-form .hint,
+.login-form p {
+  margin: 0;
+}
+
+button.close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  padding: 4px 10px;
+  color: var(--mist);
+  background: none;
+}
+
+button.close:hover {
+  color: var(--ink);
+  background: #edf2f7;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+  .weather-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #address,
+  #search {
+    min-width: 0;
+    width: 100%;
+  }
+
+  label {
+    width: 100%;
+  }
+
+  /* the 5-column table is wider than a phone: let it scroll sideways instead of stretching the page */
+  table {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 8px;
+  }
+  /* calendar: no room for event names in a cell, show a dot instead */
+  main.calendar-page {
+    grid-template-columns: 1fr;
+  }
+
+  .cell {
+    min-height: 54px;
+    padding: 4px;
+  }
+
+  .cell .tag,
+  .cell .more,
+  .cell .wx {
+    display: none;
+  }
+
+  .cell.busy-day::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--apple);
+  }
+
+  .day-panel {
+    position: static;
+  }
+
+  .nav-links {
+    gap: 12px;
+  }
+}

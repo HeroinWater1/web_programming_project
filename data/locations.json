@@ -1,0 +1,92 @@
+{
+  "locations": [
+    {
+      "name": "Парк Горького",
+      "category": "парк",
+      "district": "Алмалинский",
+      "coords": {
+        "lat": 43.2567,
+        "lon": 76.9286
+      },
+      "avg_check": 0,
+      "rating": 4.5
+    },
+    {
+      "name": "Медеу",
+      "category": "природа",
+      "district": "Медеуский",
+      "coords": {
+        "lat": 43.1597,
+        "lon": 77.0661
+      },
+      "avg_check": 500,
+      "rating": 4.8
+    },
+    {
+      "name": "Шымбулак",
+      "category": "горы",
+      "district": "Медеуский",
+      "coords": {
+        "lat": 43.1433,
+        "lon": 77.0822
+      },
+      "avg_check": 3000,
+      "rating": 4.7
+    },
+    {
+      "name": "МЕГА Алматы",
+      "category": "ТРЦ",
+      "district": "Бостандыкский",
+      "coords": {
+        "lat": 43.2198,
+        "lon": 76.8647
+      },
+      "avg_check": 2500,
+      "rating": 4.3
+    },
+    {
+      "name": "Арбат (ул. Жибек Жолы)",
+      "category": "улица",
+      "district": "Алмалинский",
+      "coords": {
+        "lat": 43.259,
+        "lon": 76.945
+      },
+      "avg_check": 1500,
+      "rating": 4.4
+    },
+    {
+      "name": "Парк Первого Президента",
+      "category": "парк",
+      "district": "Бостандыкский",
+      "coords": {
+        "lat": 43.2145,
+        "lon": 76.8891
+      },
+      "avg_check": 0,
+      "rating": 4.6
+    },
+    {
+      "name": "Центральный стадион (Спортивные корты)",
+      "category": "спорт",
+      "district": "Алмалинский",
+      "coords": {
+        "lat": 43.252,
+        "lon": 76.918
+      },
+      "avg_check": 1000,
+      "rating": 4.2
+    },
+    {
+      "name": "Ресторанный дворик на Достык",
+      "category": "рестораны",
+      "district": "Медеуский",
+      "coords": {
+        "lat": 43.2412,
+        "lon": 76.9667
+      },
+      "avg_check": 5000,
+      "rating": 4.5
+    }
+  ]
+}

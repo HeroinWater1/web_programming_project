@@ -1,0 +1,5 @@
+fastapi==0.143.0
+pydantic==2.13.4
+uvicorn==0.23.2
+# only for the tests (FastAPI's TestClient uses it)
+httpx==0.28.1

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои планы — almatyHelper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero hero-small">
+    <div class="hero-text">
+      <nav class="nav" aria-label="Меню">
+        <a class="brand" href="index.html">🍎 almatyHelper</a>
+        <div class="nav-links">
+          <a href="index.html#from">Откуда</a>
+          <a href="index.html#weather">Погода</a>
+          <a href="index.html#places">Места</a>
+          <a href="index.html#route">Маршрут</a>
+          <a href="calendar.html" aria-current="page">Календарь</a>
+          <button type="button" class="secondary" onclick="document.getElementById('login-dialog').showModal()">Войти</button>
+        </div>
+      </nav>
+      <h1>Мои планы</h1>
+      <p id="summary">Учёба, работа и прогулки в одном месте. Погода на две недели вперёд — прямо в днях.</p>
+    </div>
+    <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="far" d="M0 160 V95 L90 60 L160 82 L250 22 L330 70 L420 38 L520 80 L600 12 L690 66 L780 42 L870 76 L960 28 L1050 72 L1130 50 L1200 74 V160 Z" />
+      <path class="near" d="M0 160 V128 L120 100 L220 120 L340 86 L450 120 L560 96 L680 126 L800 92 L910 122 L1030 102 L1120 122 L1200 106 V160 Z" />
+    </svg>
+  </header>
+
+  <!-- Student 1: calendar.js + events.js -->
+  <main class="calendar-page">
+    <section class="month">
+      <div class="month-head">
+        <h2 id="month-title"></h2>
+        <div class="month-buttons">
+          <button type="button" id="prev-month" class="secondary" aria-label="Предыдущий месяц">‹</button>
+          <button type="button" id="today-button" class="secondary">Сегодня</button>
+          <button type="button" id="next-month" class="secondary" aria-label="Следующий месяц">›</button>
+        </div>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div id="month-grid" class="month-grid"></div>
+      <p id="month-stats" class="muted"></p>
+    </section>
+
+    <aside class="day-panel">
+      <h2 id="day-title"></h2>
+      <ul id="day-events" class="day-events"></ul>
+
+      <p id="past-note" class="muted" hidden>Этот день уже прошёл. Добавлять можно на сегодня и дальше.</p>
+      <form id="event-form" class="event-form">
+        <label>Что планируешь
+          <input type="text" id="event-title" placeholder="Пары, встреча, кино…" required>
+        </label>
+        <label>Время
+          <input type="time" id="event-time">
+        </label>
+        <label>Тип
+          <select id="event-type"></select>
+        </label>
+        <button type="submit">Добавить в этот день</button>
+      </form>
+
+      <h3>Скоро</h3>
+      <ul id="upcoming" class="upcoming"></ul>
+    </aside>
+  </main>
+
+  <footer>
+    Данные из Open-Meteo. Учебный проект студентов SDU.
+  </footer>
+
+  <!-- Login window: only the form, there is no account logic behind it yet -->
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form method="dialog" class="login-form">
+      <button type="submit" value="cancel" formnovalidate class="close" aria-label="Закрыть">✕</button>
+      <h2 id="login-title">Вход</h2>
+      <p class="hint">Войди, чтобы планы и избранное были с тобой на любом устройстве.</p>
+      <label>Email
+        <input type="email" required autocomplete="email" placeholder="you@example.com" autofocus>
+      </label>
+      <label>Пароль
+        <input type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit">Войти</button>
+      <p class="muted">Нет аккаунта? <a href="#">Зарегистрироваться</a></p>
+    </form>
+  </dialog>
+
+  <script src="js/utils.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/calendar.js"></script>
+</body>
+</html>

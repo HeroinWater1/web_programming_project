@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>almatyHelper — твой помощник в Алматы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- The sky color changes with the time of day (class on <body>, set in weather.js) -->
+  <header class="hero">
+    <div class="hero-text">
+      <nav class="nav" aria-label="Меню">
+        <a class="brand" href="index.html">🍎 almatyHelper</a>
+        <div class="nav-links">
+          <a href="index.html#from">Откуда</a>
+          <a href="index.html#weather">Погода</a>
+          <a href="index.html#places">Места</a>
+          <a href="index.html#route">Маршрут</a>
+          <a href="calendar.html">Календарь</a>
+          <button type="button" class="secondary" onclick="document.getElementById('login-dialog').showModal()">Войти</button>
+        </div>
+      </nav>
+      <h1 id="greeting">Привет, Алматы!</h1>
+      <p id="summary">Смотрю, какая сегодня погода…</p>
+      <div class="status-bar">
+        <span id="weather-chip" class="chip">🌡️ Загружаю погоду</span>
+        <span id="air-chip" class="chip">💨 Загружаю воздух</span>
+        <span id="traffic-chip" class="chip">🚗 Загружаю трафик</span>
+        <span id="location-chip" class="chip">📍 Адрес не указан</span>
+      </div>
+    </div>
+    <!-- Alatau mountains: two simple outlines, the front one has the page color so the sky flows into the page -->
+    <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="far" d="M0 160 V95 L90 60 L160 82 L250 22 L330 70 L420 38 L520 80 L600 12 L690 66 L780 42 L870 76 L960 28 L1050 72 L1130 50 L1200 74 V160 Z" />
+      <path class="near" d="M0 160 V128 L120 100 L220 120 L340 86 L450 120 L560 96 L680 126 L800 92 L910 122 L1030 102 L1120 122 L1200 106 V160 Z" />
+    </svg>
+  </header>
+
+  <main>
+    <!-- Student 3: transport.js -->
+    <section id="from">
+      <h2>Откуда едем?</h2>
+      <p class="hint">Напиши улицу и дом — по нему я посчитаю расстояние и дорогу.</p>
+      <form id="from-form">
+        <label>Мой адрес
+          <input type="text" id="address" placeholder="Абая 10" required>
+        </label>
+        <button type="submit">Найти адрес</button>
+        <button type="button" id="geo-button" class="secondary">📡 Найти меня</button>
+        <label>Бюджет, тг
+          <input type="number" id="budget" min="0" step="500" value="5000">
+        </label>
+      </form>
+      <p id="location-status" class="muted" aria-live="polite"></p>
+    </section>
+
+    <!-- Student 2: weather.js -->
+    <section id="weather">
+      <h2>Что надеть</h2>
+      <div class="weather-grid">
+        <div id="weather-info">Загружаю погоду…</div>
+        <ul id="outfit"></ul>
+      </div>
+      <h3>Ближайшие дни</h3>
+      <div id="forecast" class="forecast"></div>
+      <p id="best-day"></p>
+      <p><a href="calendar.html">Открыть календарь</a>, чтобы отметить занятые дни.</p>
+    </section>
+
+    <!-- Student 2: places.js -->
+    <section id="places">
+      <h2>Куда пойти?</h2>
+      <p class="hint">Выбери, чего хочется, или напиши своё.</p>
+      <div id="categories" class="categories"></div>
+      <form id="search-form">
+        <input type="text" id="search" placeholder="Суши, каток, антикафе…" required aria-label="Что ищешь">
+        <button type="submit">Найти</button>
+        <label>Сначала
+          <select id="sort">
+            <option value="rating">с лучшим рейтингом</option>
+            <option value="distance">ближайшие ко мне</option>
+          </select>
+        </label>
+      </form>
+      <p id="places-note" class="muted" aria-live="polite"></p>
+      <div id="places-list" class="places"></div>
+      <h3>Избранное</h3>
+      <div id="favorites-list" class="places"></div>
+    </section>
+
+    <!-- Student 3: transport.js -->
+    <section id="route">
+      <h2>Как добраться</h2>
+      <div id="trip" aria-live="polite"><p class="muted">Нажми «Маршрут» у любого места — я сравню такси, автобус и пешком.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    Данные из 2GIS и Open-Meteo. Учебный проект студентов SDU.
+  </footer>
+
+  <!-- Login window: only the form, there is no account logic behind it yet.
+       method="dialog" makes the buttons simply close the window. -->
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form method="dialog" class="login-form">
+      <button type="submit" value="cancel" formnovalidate class="close" aria-label="Закрыть">✕</button>
+      <h2 id="login-title">Вход</h2>
+      <p class="hint">Войди, чтобы планы и избранное были с тобой на любом устройстве.</p>
+      <label>Email
+        <input type="email" required autocomplete="email" placeholder="you@example.com" autofocus>
+      </label>
+      <label>Пароль
+        <input type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit">Войти</button>
+      <p class="muted">Нет аккаунта? <a href="#">Зарегистрироваться</a></p>
+    </form>
+  </dialog>
+
+  <!-- Order matters: each file uses things declared in the files above it -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/transport.js"></script>
+  <script src="js/places.js"></script>
+</body>
+</html>
