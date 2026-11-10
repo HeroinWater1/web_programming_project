@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app import database as db
 from app.errors import AppError
-from app.routers import events, places, trips, users
+from app.routers import auth, events, places, trips, users
 
 app = FastAPI(
     title="almatyHelper API",
@@ -35,6 +35,7 @@ async def save_after_changes(request: Request, call_next):
     return response
 
 
+app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(events.router)
 app.include_router(places.router)

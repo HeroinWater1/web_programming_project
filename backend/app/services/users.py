@@ -26,7 +26,7 @@ def create_user(data: UserCreate) -> dict:
     email = data.email.lower()  # Aliya@Mail.kz and aliya@mail.kz are the same person
     _check_email_free(email)
     user_id = db.next_id("users")
-    user = {"id": user_id, **data.model_dump(), "email": email}
+    user = {"id": user_id, **data.model_dump(), "email": email, "password_hash": None}  # set by auth.register
     db.users[user_id] = user
     return user
 
@@ -52,4 +52,6 @@ def delete_user(user_id: int) -> None:
         for record_id in [record["id"] for record in table.values() if record["user_id"] == user_id]:
             del table[record_id]
     db.favorites.difference_update({pair for pair in db.favorites if pair[0] == user_id})
+    for token in [token for token, owner_id in db.sessions.items() if owner_id == user_id]:
+        del db.sessions[token]  # log the deleted user out
     del db.users[user_id]

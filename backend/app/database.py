@@ -9,6 +9,8 @@ import json
 from datetime import date, datetime, time
 from pathlib import Path
 
+from app.utils import hash_password
+
 # The same data folder the website uses
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 DB_FILE = DATA_DIR / "db.json"
@@ -19,6 +21,9 @@ places: dict[int, dict] = {}
 reviews: dict[int, dict] = {}
 trips: dict[int, dict] = {}
 favorites: set[tuple[int, int]] = set()  # pairs (user_id, place_id)
+sessions: dict[str, int] = {}  # login token (in the "session" cookie) → user_id; not saved, so a restart logs everyone out
+
+DEMO_PASSWORD = "almaty2026"  # both demo users log in with it
 
 # Prices, speeds and rush hours for trip calculations
 traffic: dict = json.loads((DATA_DIR / "traffic.json").read_text(encoding="utf-8"))
@@ -86,7 +91,7 @@ CATEGORY_FROM_RU = {
 
 def seed() -> None:
     """Clear everything and load demo data. Called on start and before each test."""
-    for table in (users, events, places, reviews, trips, favorites):
+    for table in (users, events, places, reviews, trips, favorites, sessions):
         table.clear()
     _last_ids.clear()
 
@@ -95,7 +100,7 @@ def seed() -> None:
         {"name": "Тимур", "email": "timur@mail.kz", "home_lat": 43.2267, "home_lon": 76.8573, "monthly_budget": 10000},
     ]:
         user_id = next_id("users")
-        users[user_id] = {"id": user_id, **user}
+        users[user_id] = {"id": user_id, **user, "password_hash": hash_password(DEMO_PASSWORD)}
 
     locations = json.loads((DATA_DIR / "locations.json").read_text(encoding="utf-8"))["locations"]
     for location in locations:

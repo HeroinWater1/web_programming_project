@@ -21,6 +21,12 @@ class NotFoundError(AppError):
     error = "not_found"
 
 
+class UnauthorizedError(AppError):
+    """Not logged in, or wrong email or password."""
+    status_code = 401
+    error = "unauthorized"
+
+
 class ConflictError(AppError):
     """The request clashes with existing data (duplicate, overlap, wrong status)."""
     status_code = 409
