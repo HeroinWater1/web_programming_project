@@ -33,6 +33,12 @@ def test_home_and_files():
         assert client.get(url).status_code == 404, url
 
 
+def test_browser_always_checks_for_new_versions():
+    # without this, a browser keeps showing old pages and scripts after we change them
+    for url in ("/", "/index.html", "/js/weather.js", "/css/style.css", "/data/traffic.json"):
+        assert client.get(url).headers.get("cache-control") == "no-cache", url
+
+
 def test_calendar_needs_login():
     response = client.get("/calendar.html", follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/login.html"

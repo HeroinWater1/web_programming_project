@@ -31,6 +31,10 @@ async def save_after_changes(request: Request, call_next):
     response = await call_next(request)
     if request.method in ("POST", "PATCH", "PUT", "DELETE"):
         db.save()
+    # no-cache: the browser must ask us whether a page or script changed (unchanged ones get a short 304),
+    # otherwise it keeps showing old versions after an update. The calendar page sets its own "no-store".
+    if "cache-control" not in response.headers:
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 
