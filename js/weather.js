@@ -2,6 +2,7 @@
 
 let currentWeather = null; // used by places.js and transport.js; null until loaded
 let forecastDays = [];     // one item per day, drawn together with busy days from events.js
+let selectedDay = null;    // the date of the day whose details are shown under the forecast
 
 // Open-Meteo returns a number (WMO weather code). This table turns it into text + emoji.
 const WEATHER_CODES = {
@@ -91,7 +92,8 @@ async function loadWeather() {
   try {
     const url = "https://api.open-meteo.com/v1/forecast?latitude=" + ALMATY.lat + "&longitude=" + ALMATY.lon +
       "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m" +
-      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunset" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max," +
+      "precipitation_probability_max,wind_speed_10m_max,sunset" +
       "&timezone=Asia%2FAlmaty&forecast_days=6&wind_speed_unit=ms";
     const data = await getJson(url);
 
@@ -127,9 +129,15 @@ async function loadWeather() {
         max: Math.round(data.daily.temperature_2m_max[i]),
         min: Math.round(data.daily.temperature_2m_min[i]),
         description: WEATHER_CODES[data.daily.weather_code[i]] || "осадки",
-        condition: codeToCondition(data.daily.weather_code[i])
+        condition: codeToCondition(data.daily.weather_code[i]),
+        // the same names as currentWeather, so getOutfitTips() works for any day
+        feelsLike: Math.round(data.daily.apparent_temperature_max[i]),
+        wind: Math.round(data.daily.wind_speed_10m_max[i]),
+        rainChance: data.daily.precipitation_probability_max[i],
+        sunset: data.daily.sunset[i].slice(11, 16)
       });
     }
+    selectedDay = forecastDays[0].date; // tomorrow is open first
     renderForecast();
   } catch (error) {
     chip.textContent = "🌡️ Погода недоступна";
@@ -167,21 +175,50 @@ function renderForecast() {
 
   for (const day of forecastDays) {
     const busy = busyDates.includes(day.date);
-    const card = document.createElement("div");
+    const isBest = best !== null && day.date === best.date;
+    // each day is a button: a click shows that day's details below
+    const card = document.createElement("button");
+    card.type = "button";
     card.className = "day";
     if (busy) card.classList.add("busy");
-    if (best !== null && day.date === best.date) card.classList.add("best");
+    if (day.date === selectedDay) card.classList.add("selected");
+    card.setAttribute("aria-pressed", day.date === selectedDay);
     card.innerHTML =
       "<b>" + dayName(day.date) + "</b>" +
       "<span class='emoji'>" + day.description.split(" ")[0] + "</span>" +
       "<span>" + day.min + "° … " + day.max + "°</span>" +
-      "<small>" + (busy ? "📌 занят" : textOnly(day.description)) + "</small>";
+      "<small>" + (busy ? "📌 занят" : textOnly(day.description)) + "</small>" +
+      (isBest ? "<small class='best-badge'>🌟 лучший</small>" : "");
+    card.addEventListener("click", function () {
+      selectedDay = day.date;
+      renderForecast();
+    });
     box.appendChild(card);
   }
+
+  renderDayDetails(forecastDays.find(day => day.date === selectedDay), best, busyDates);
 
   document.getElementById("best-day").textContent = best
     ? "🌟 Лучший свободный день для прогулки: " + dayName(best.date) + ", до " + best.max + "°C, " + best.description
     : "😕 В ближайшие дни нет свободного дня без осадков";
+}
+
+// The description of the chosen day: weather, what to wear, and the user's plans that day
+function renderDayDetails(day, best, busyDates) {
+  const fullDate = new Date(day.date + "T12:00").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+  const plans = events.filter(event => event.date === day.date).map(event => escapeHtml(event.title));
+
+  let walk = "🌂 Не лучший день для прогулки: " + textOnly(day.description) + ".";
+  if (busyDates.includes(day.date)) walk = "📌 В этот день у тебя планы: " + plans.join(", ") + ".";
+  else if (best !== null && day.date === best.date) walk = "🌟 Лучший свободный день для прогулки на этой неделе.";
+  else if (day.condition !== "rain" && day.condition !== "snow") walk = "🙂 Подходит для прогулки.";
+
+  document.getElementById("day-details").innerHTML =
+    "<h4>" + fullDate + " — " + day.description + "</h4>" +
+    "<p>От " + day.min + "° до " + day.max + "°C, днём ощущается как " + day.feelsLike + "°C. " +
+    "Вероятность осадков " + day.rainChance + "%, ветер до " + day.wind + " м/с.</p>" +
+    "<p>" + walk + "</p>" +
+    "<ul>" + getOutfitTips(day).map(tip => "<li>" + tip + "</li>").join("") + "</ul>";
 }
 
 async function loadAirQuality() {

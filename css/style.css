@@ -179,7 +179,7 @@ section {
 main {
   max-width: 960px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 24px 40px;
 }
 
 section {
@@ -189,14 +189,6 @@ section {
 
 section:last-child {
   border-bottom: none;
-}
-
-footer {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
-  font-size: 0.9rem;
-  color: var(--mist);
 }
 
 /* ---------- Forms ---------- */
@@ -298,6 +290,7 @@ button.small {
   gap: 10px;
 }
 
+/* each day is a button, so these rules also undo the red button style */
 .day {
   display: flex;
   flex-direction: column;
@@ -305,8 +298,14 @@ button.small {
   padding: 12px 8px;
   border: 1px solid var(--line);
   border-radius: 14px;
+  font-weight: 400;
   text-align: center;
+  color: var(--ink);
   background: white;
+}
+
+.day:hover {
+  background: #edf2f7;
 }
 
 .day .emoji {
@@ -318,9 +317,14 @@ button.small {
   color: var(--mist);
 }
 
-.day.best {
-  border: 2px solid var(--pine);
-  background: #eef6f1;
+/* the day whose details are shown below */
+.day.selected {
+  border: 2px solid var(--ink);
+}
+
+.day .best-badge {
+  font-weight: 700;
+  color: var(--pine);
 }
 
 .day.busy {
@@ -332,6 +336,33 @@ button.small {
 #best-day {
   font-weight: 700;
   color: var(--pine);
+}
+
+.day-details {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+
+.day-details h4 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.day-details h4::first-letter {
+  text-transform: uppercase; /* "четверг, 13 ноября" → "Четверг, 13 ноября" */
+}
+
+.day-details p {
+  margin: 4px 0;
+}
+
+.day-details ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---------- Places ---------- */

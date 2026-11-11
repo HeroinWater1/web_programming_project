@@ -109,7 +109,7 @@ A request goes **router → service → database**. When a rule is broken, the s
 
 # 🌐 Website
 
-Four pages share one menu: Главная, Откуда, Погода, Места, Маршрут, Календарь, and Войти / Регистрация (or «👤 Name» and «Выйти» when logged in).
+Four pages share one menu: Главная, Адрес, Погода, Места, Маршрут, Календарь, and Войти / Регистрация (or «👤 Name» and «Выйти» when logged in).
 - `index.html`: weather, places, routes and budget. Anyone can open it; «Запланировать» needs a login.
 - `calendar.html`: your month calendar, with weather in the days. **Logged-in users only.**
 - `login.html`, `register.html`: the forms. After success you land on Главная.
@@ -136,9 +136,9 @@ Trips planned through the API (`POST /trips`) appear in the calendar too, withou
 |---|---|
 | 🔑 Sign-up, login, logout; the calendar is private | **our API** (`/auth/*`) |
 | 🌡️ Weather now, outfit tips, sunset time | Open-Meteo (free, no key) |
-| 📆 5-day forecast + best free day for a walk (uses your calendar) | Open-Meteo |
+| 📆 5-day forecast: click a day for its description (temperatures, rain chance, wind, what to wear, your plans); the best free day for a walk is marked | Open-Meteo |
 | 💨 Air quality (AQI, PM2.5) | Open-Meteo Air Quality |
-| 📍 Your address → coordinates, or the browser's location | 2GIS Geocoder / `navigator.geolocation` |
+| 📍 Your address → coordinates, or «Найти меня» → your exact address; address and budget are remembered between pages | 2GIS Geocoder / `navigator.geolocation` / `localStorage` |
 | 🗺️ Places by category or free search: rating, reviews, open now, distance, budget check | 2GIS Places API |
 | ⭐ Favorites | `localStorage` |
 | 🚗 Taxi time with real traffic jams + price | 2GIS Routing (car) + `data/traffic.json` |

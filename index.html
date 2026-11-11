@@ -17,7 +17,7 @@
         <a class="brand" href="index.html">🍎 almatyHelper</a>
         <div class="nav-links">
           <a href="index.html" aria-current="page">Главная</a>
-          <a href="index.html#from">Откуда</a>
+          <a href="index.html#from">Адрес</a>
           <a href="index.html#weather">Погода</a>
           <a href="index.html#places">Места</a>
           <a href="index.html#route">Маршрут</a>
@@ -48,7 +48,7 @@
   <main>
     <!-- Student 3: transport.js -->
     <section id="from">
-      <h2>Откуда едем?</h2>
+      <h2>Адрес и бюджет</h2>
       <p class="hint">Напиши улицу и дом — по нему я посчитаю расстояние и дорогу.</p>
       <form id="from-form">
         <label>Мой адрес
@@ -71,7 +71,9 @@
         <ul id="outfit"></ul>
       </div>
       <h3>Ближайшие дни</h3>
+      <p class="hint">Нажми на день, чтобы увидеть его погоду и что надеть.</p>
       <div id="forecast" class="forecast"></div>
+      <div id="day-details" class="day-details" aria-live="polite"></div>
       <p id="best-day"></p>
       <p><a href="calendar.html">Открыть календарь</a>, чтобы отметить занятые дни.</p>
     </section>
@@ -104,9 +106,6 @@
     </section>
   </main>
 
-  <footer>
-    Данные из 2GIS и Open-Meteo. Учебный проект студентов SDU.
-  </footer>
 
 
   <!-- Order matters: each file uses things declared in the files above it -->

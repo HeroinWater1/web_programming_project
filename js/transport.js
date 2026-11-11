@@ -50,6 +50,21 @@ function setUserPoint(point) {
   userPoint = point;
   document.getElementById("location-chip").textContent = "📍 " + point.name;
   document.getElementById("location-status").textContent = "✅ " + point.name;
+  document.getElementById("address").value = point.name.replace("Алматы, ", "");
+  // remembered in the browser, so the address is still there after opening another page
+  localStorage.setItem("userPoint", JSON.stringify(point));
+}
+
+// Coordinates → the address at that place (2GIS reverse geocoding). Used by «Найти меня».
+async function addressAt(point) {
+  try {
+    const params = new URLSearchParams({ lat: point.lat, lon: point.lon, fields: "items.point", key: KEYS.twoGis });
+    const data = await getJson("https://catalog.api.2gis.com/3.0/items/geocode?" + params);
+    if (data.meta.code === 200) return data.result.items[0].full_name; // e.g. "Алматы, проспект Абая, 10"
+  } catch (error) {
+    // no address found: the coordinates still work for routes
+  }
+  return "Моё местоположение (" + point.lat.toFixed(4) + ", " + point.lon.toFixed(4) + ")";
 }
 
 // Address text → coordinates, using the 2GIS geocoder
@@ -97,11 +112,22 @@ document.getElementById("geo-button").addEventListener("click", async function (
   const status = document.getElementById("location-status");
   status.textContent = "📡 Определяю местоположение...";
   try {
-    setUserPoint(await getBrowserLocation());
+    const point = await getBrowserLocation();
+    status.textContent = "🔍 Ищу адрес...";
+    point.name = await addressAt(point);
+    setUserPoint(point);
   } catch (error) {
     status.textContent = "❌ " + error.message;
   }
 });
+
+// The address and the budget are kept in the browser (localStorage), so they survive switching pages
+const savedPoint = JSON.parse(localStorage.getItem("userPoint"));
+if (savedPoint) setUserPoint(savedPoint);
+
+const budgetInput = document.getElementById("budget");
+if (localStorage.getItem("budget") !== null) budgetInput.value = localStorage.getItem("budget");
+budgetInput.addEventListener("input", () => localStorage.setItem("budget", budgetInput.value));
 
 // ---------- Routes from 2GIS ----------
 
