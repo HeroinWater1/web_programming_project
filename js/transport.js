@@ -64,7 +64,7 @@ async function addressAt(point) {
   } catch (error) {
     // no address found: the coordinates still work for routes
   }
-  return "Моё местоположение (" + point.lat.toFixed(4) + ", " + point.lon.toFixed(4) + ")";
+  return "Адрес не найден, координаты " + point.lat.toFixed(5) + ", " + point.lon.toFixed(5);
 }
 
 // Address text → coordinates, using the 2GIS geocoder
@@ -90,7 +90,7 @@ const GEO_ERRORS = {
 function getBrowserLocation() {
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      position => resolve({ lat: position.coords.latitude, lon: position.coords.longitude, name: "Моё местоположение" }),
+      position => resolve({ lat: position.coords.latitude, lon: position.coords.longitude }), // the address is looked up next
       error => reject(new Error(GEO_ERRORS[error.code])),
       { timeout: 10000 }
     );
@@ -194,7 +194,7 @@ async function showTrip(place) {
   const box = document.getElementById("trip");
   box.scrollIntoView({ behavior: "smooth" });
   if (userPoint === null) {
-    box.innerHTML = "👆 Сначала укажи, откуда ты едешь (адрес или «Моё местоположение»).";
+    box.innerHTML = "👆 Сначала укажи, откуда ты едешь (введи адрес или нажми «Найти меня»).";
     return;
   }
   if (traffic === null) {
