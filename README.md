@@ -2,9 +2,12 @@
 
 A city helper for people who live in Almaty: plan your days, find places, and know what a trip will cost before you go.
 
-**One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up and login.
+**One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up and login. All data lives in **PostgreSQL** (SQLAlchemy models, Alembic migrations), running in Docker.
 
 ## 🚀 How to run
+
+1. Start **Docker Desktop** (it runs the PostgreSQL database).
+2. In the project folder:
 
 ```bash
 pip install -r requirements.txt
@@ -12,14 +15,17 @@ python run.py
 ```
 
 Then open **http://127.0.0.1:8000**. You can also double-click `run.py`.
-The same with uvicorn directly, from the project folder: `uvicorn app.main:app --reload --app-dir backend`.
+`run.py` does everything: starts PostgreSQL (`docker compose up -d db`), waits until it answers, creates or updates the tables (`alembic upgrade head`), and starts the site. If Docker isn't running, it says so.
+
+The same by hand, from the project folder: `docker compose up -d db`, then `cd backend` → `alembic upgrade head` → `uvicorn app.main:app --reload`.
 
 - **Swagger UI** (every API endpoint): http://127.0.0.1:8000/docs
 - **Demo accounts:** `aliya@mail.kz` and `timur@mail.kz`, password `almaty2026`. Or register your own.
-- **Data** is kept in memory and saved to `data/db.json` after every change. On first start that file is created with the demo data (2 users, 8 places, 3 reviews, 1 favorite). Delete it to start fresh.
+- **Data** stays in PostgreSQL between restarts (Docker volume `pgdata`), logins too. On the first start the app adds the demo data (2 users, 8 places, 3 reviews, 1 favorite) to the empty tables. To wipe everything and start fresh: `docker compose down -v`.
+- **Database address:** the `DATABASE_URL` environment variable. Without it the app uses the Docker database: `postgresql+psycopg://almaty:almaty@localhost:5433/almatyhelper` (port **5433** on your computer, so it never clashes with another PostgreSQL on 5432). To use another database: `set DATABASE_URL=postgresql+psycopg://user:password@host:5432/dbname` (Windows) or `export DATABASE_URL=...` (Mac/Linux) before starting.
 - **2GIS key** (places and routes on the home page): copy `js/config.example.js` to `js/config.js` and put your key there (dev.2gis.com). Without it, the site still works and shows our own place list.
 
-**Tests** (from `backend/`): `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_pages`, `python -m tests.test_storage`. They use a temp file, never your `data/db.json`. `pytest` works too, if installed.
+**Tests** (from `backend/`): `python -m tests.test_models`, `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_pages`. They run on a fresh in-memory SQLite database built from the same models (`tests/fresh_db.py`), so they don't need Docker and never touch your PostgreSQL data. `pytest` works too, if installed.
 
 ---
 
@@ -73,15 +79,40 @@ The same with uvicorn directly, from the project folder: `uvicorn app.main:app -
 | 409 | Clash with existing data (duplicate, overlap, wrong status) | `{"error": "conflict", "message": "..."}` |
 | 422 | Wrong types or constraints (Pydantic) | FastAPI's list of field errors |
 
+## 🗄️ Database (PostgreSQL)
+
+| Table | What | Keys and rules |
+|---|---|---|
+| `users` | name, email, home location, monthly budget, password hash | email unique; budget ≥ 0 |
+| `places` | name, category, district, location, average bill | name unique in any case (`lower(name)`); bill ≥ 0 |
+| `events` | a user's calendar: title, date, start/end time, type | → `users` (deleted with the user); both times or none, end after start; `trip_id` → `trips` for a trip's event |
+| `trips` | user, place, date, transport, weather, status, prices | → `users` (deleted with the user), → `places` (a place with trips can't be deleted); status planned / completed / cancelled |
+| `reviews` | rating 1–5 and text of a place by a user | → `places`, → `users`; one review per user per place |
+| `favorites` | which user likes which place | link table: (`user_id`, `place_id`) is the key |
+| `sessions` | login tokens from the `session` cookie | → `users` (a deleted user is logged out) |
+
+**Relationships:** one-to-many: a user has many events, trips and reviews; a place has many reviews and trips. One-to-one: a trip has its calendar event. Many-to-many: users ↔ favorite places (through `favorites`). In code: `relationship()` in `backend/app/models.py`.
+
+**Migrations** (from `backend/`, with the database running):
+- `alembic upgrade head`: create or update the tables (`run.py` does this on every start).
+- After changing `app/models.py`: `alembic revision --autogenerate -m "what changed"`, read the new file in `alembic/versions/`, then `alembic upgrade head`. Commit the file.
+- `alembic downgrade base` drops everything; `alembic upgrade head` builds it again.
+
+**Sessions:** every request gets its own SQLAlchemy session (`get_db` in `app/db.py`): it's saved (commit) when the request succeeds and undone (rollback) if anything fails, so a trip whose calendar event clashes leaves nothing behind. A database rule the services didn't catch first becomes `409 {"error": "conflict", "message": "This change conflicts with existing data"}`.
+
 ## 🏗️ Architecture
 
 ```
-run.py                   # starts the app: python run.py
+run.py                   # starts everything: python run.py
+docker-compose.yml       # PostgreSQL 16 in Docker
 requirements.txt
 backend/
+├── alembic.ini, alembic/ # migrations: alembic/versions/*_initial.py creates all tables
 ├── app/
-│   ├── main.py          # creates the app, loads the data, saves after changes, website folders
-│   ├── database.py      # "tables" (dicts) + data/db.json load/save + demo data (seed)
+│   ├── main.py          # creates the app, adds demo data on start, turns errors into JSON, website folders
+│   ├── db.py            # DATABASE_URL, the engine, one session per request (get_db)
+│   ├── models.py        # the tables and their relationships (SQLAlchemy)
+│   ├── seed.py          # demo data for empty tables
 │   ├── errors.py        # NotFoundError (404), UnauthorizedError (401), ConflictError (409), BusinessRuleError (400)
 │   ├── utils.py         # Almaty time, distance, password hash
 │   ├── schemas/         # Pydantic models: what requests and responses look like
@@ -90,10 +121,10 @@ backend/
 │   │   └── auth.py  users.py  events.py  places.py  trips.py
 │   └── routers/         # endpoints only: take the request → call a service → return
 │       └── auth.py  users.py  events.py  places.py  trips.py  pages.py (the website's pages)
-└── tests/               # test_api.py  test_auth.py  test_pages.py  test_storage.py
+└── tests/               # fresh_db.py (test database)  test_models.py  test_api.py  test_auth.py  test_pages.py
 ```
 
-A request goes **router → service → database**. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no logic. After every POST, PATCH or DELETE, `main.py` saves all data to `data/db.json`.
+A request goes **router → service → database**: the router gets a session from `get_db` and passes it on, the service checks the rules and reads or writes the models, and `get_db` commits at the end. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no logic.
 
 ## 👥 Who did what
 
@@ -101,7 +132,7 @@ A request goes **router → service → database**. When a rule is broken, the s
 |---|---|---|
 | **Sakhi** | Workflow 1: `schemas/`, `services/`, `routers/` `users.py` + `events.py` | `calendar.html`, `js/calendar.js`, `js/events.js` |
 | **Akzhol** | Workflow 2: `schemas/`, `services/`, `routers/` `places.py` | `index.html`, `js/weather.js`, `js/places.js` |
-| **Nurdaulet** | Workflow 3: `schemas/`, `services/`, `routers/` `trips.py`; sign-up and login (`auth.py` ×3, `routers/pages.py`); the core: `main.py`, `database.py`, `errors.py`, `utils.py`, `run.py` | `login.html`, `register.html`, `js/auth.js`, `js/transport.js`, `js/utils.js`, `css/style.css` |
+| **Nurdaulet** | Workflow 3: `schemas/`, `services/`, `routers/` `trips.py`; sign-up and login (`auth.py` ×3, `routers/pages.py`); the core: `main.py`, `db.py`, `models.py`, `seed.py`, Alembic, `docker-compose.yml`, `errors.py`, `utils.py`, `run.py` | `login.html`, `register.html`, `js/auth.js`, `js/transport.js`, `js/utils.js`, `css/style.css` |
 
 📖 The presentation guide (files, line numbers, demo steps, likely questions) is in [STUDENTS.md](STUDENTS.md).
 
@@ -175,6 +206,7 @@ login.html, register.html:  utils.js → auth.js
 ```
 almatyHelper/
 ├── run.py                # python run.py → http://127.0.0.1:8000
+├── docker-compose.yml    # PostgreSQL
 ├── requirements.txt
 ├── backend/              # FastAPI app (see above)
 ├── index.html            # home page
@@ -183,7 +215,6 @@ almatyHelper/
 ├── css/style.css
 ├── js/                   # website scripts
 └── data/
-    ├── db.json           # all data, created on first start (not in git)
     ├── locations.json    # places for the demo data
     └── traffic.json      # rush hours, price multipliers, fares, speeds
 ```
