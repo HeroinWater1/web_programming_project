@@ -28,7 +28,12 @@ class Base(DeclarativeBase):
 
 
 def get_db() -> Iterator[Session]:
-    """FastAPI gives every request its own session: saved if the request succeeds, undone if anything fails."""
+    """FastAPI gives every request its own session: saved if the request succeeds, undone if anything fails.
+
+    Routers use Depends(get_db, scope="function"): the save then happens BEFORE the answer is sent.
+    Without scope="function", FastAPI runs the code after `yield` only after the answer has left,
+    so a client could hear "201 Created" for something that was never saved.
+    """
     db = SessionLocal()
     try:
         yield db

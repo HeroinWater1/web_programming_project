@@ -12,25 +12,25 @@ router = APIRouter(tags=["Users"], responses=ERROR_RESPONSES)
 
 
 @router.post("/users", response_model=UserOut, status_code=201, summary="Register a user")
-def create_user(data: UserCreate, db: Session = Depends(get_db)):
+def create_user(data: UserCreate, db: Session = Depends(get_db, scope="function")):
     return service.create_user(db, data)
 
 
 @router.get("/users", response_model=list[UserOut], summary="List users")
-def list_users(db: Session = Depends(get_db)):
+def list_users(db: Session = Depends(get_db, scope="function")):
     return service.list_users(db)
 
 
 @router.get("/users/{user_id}", response_model=UserOut, summary="Get one user")
-def get_user(user_id: int, db: Session = Depends(get_db)):
+def get_user(user_id: int, db: Session = Depends(get_db, scope="function")):
     return service.get_user(db, user_id)
 
 
 @router.patch("/users/{user_id}", response_model=UserOut, summary="Change name, email, home or budget")
-def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)):
+def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db, scope="function")):
     return service.update_user(db, user_id, data)
 
 
 @router.delete("/users/{user_id}", status_code=204, summary="Delete a user and all their data")
-def delete_user(user_id: int, db: Session = Depends(get_db)):
+def delete_user(user_id: int, db: Session = Depends(get_db, scope="function")):
     service.delete_user(db, user_id)

@@ -7,6 +7,8 @@ Each test starts from a fresh test database with the demo data (tests/fresh_db.p
 from datetime import timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.models import Event, Review, Trip, favorites
 from app.services import places as places_service
@@ -271,6 +273,22 @@ def test_integrity_error_is_409():
         assert response.json() == {"error": "conflict", "message": "This change conflicts with existing data"}
     finally:
         places_service._check_name_free = original
+
+
+def test_failed_save_is_not_reported_as_success():
+    """The save (commit) must happen before the answer is sent: if it fails, the client must not get 201."""
+    original_commit = Session.commit
+
+    def failing_commit(self):
+        raise IntegrityError("COMMIT", {}, Exception("the database refused the change"))
+
+    Session.commit = failing_commit
+    try:
+        response = new_event()
+    finally:
+        Session.commit = original_commit
+    assert response.status_code == 409 and response.json()["error"] == "conflict"
+    assert client.get("/events", params={"user_id": 1}).json() == []  # nothing was saved
 
 
 def test_data_survives_a_new_session():

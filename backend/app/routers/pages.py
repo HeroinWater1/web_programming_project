@@ -40,7 +40,7 @@ def traffic_data():
 
 
 @router.get("/calendar.html")
-def calendar_page(session: str | None = Cookie(default=None), db: Session = Depends(get_db)):
+def calendar_page(session: str | None = Cookie(default=None), db: Session = Depends(get_db, scope="function")):
     if current_user(db, session) is None:
         return RedirectResponse("/login.html", status_code=303)
     # no-store: the browser must ask us every time, otherwise it shows its saved copy even after logout

@@ -98,7 +98,7 @@ The same by hand, from the project folder: `docker compose up -d db`, then `cd b
 - After changing `app/models.py`: `alembic revision --autogenerate -m "what changed"`, read the new file in `alembic/versions/`, then `alembic upgrade head`. Commit the file.
 - `alembic downgrade base` drops everything; `alembic upgrade head` builds it again.
 
-**Sessions:** every request gets its own SQLAlchemy session (`get_db` in `app/db.py`): it's saved (commit) when the request succeeds and undone (rollback) if anything fails, so a trip whose calendar event clashes leaves nothing behind. A database rule the services didn't catch first becomes `409 {"error": "conflict", "message": "This change conflicts with existing data"}`.
+**Sessions:** every request gets its own SQLAlchemy session (`get_db` in `app/db.py`): it's saved (commit) when the request succeeds, before the answer is sent (`Depends(get_db, scope="function")`), and undone (rollback) if anything fails, so a trip whose calendar event clashes leaves nothing behind. A database rule the services didn't catch first becomes `409 {"error": "conflict", "message": "This change conflicts with existing data"}`.
 
 ## 🏗️ Architecture
 
