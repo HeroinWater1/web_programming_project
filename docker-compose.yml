@@ -1,0 +1,17 @@
+# PostgreSQL for almatyHelper. Start it with:  docker compose up -d db   (python run.py does this for you)
+# The data lives in the "pgdata" volume, so it survives restarts. To wipe it:  docker compose down -v
+# The user, password and database name are for local development only (the default DATABASE_URL matches them).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: almaty
+      POSTGRES_PASSWORD: almaty
+      POSTGRES_DB: almatyhelper
+    ports:
+      - "5433:5432"  # 5433 on your computer, so it never clashes with another PostgreSQL on the usual 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

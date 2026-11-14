@@ -3,3 +3,7 @@ pydantic==2.13.4
 uvicorn==0.23.2
 # only for the tests (FastAPI's TestClient uses it)
 httpx==0.28.1
+# the database: PostgreSQL through SQLAlchemy, schema changes with Alembic
+sqlalchemy==2.1.8
+alembic==1.20.1
+psycopg[binary]==3.3.9
