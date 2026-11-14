@@ -1,6 +1,6 @@
 """Sakhi: user models."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import Latitude, Longitude
 
@@ -25,4 +25,5 @@ class UserUpdate(BaseModel):
 
 
 class UserOut(UserCreate):
+    model_config = ConfigDict(from_attributes=True)  # read the fields from a database object (app/models.py)
     id: int

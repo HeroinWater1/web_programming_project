@@ -3,23 +3,14 @@
 Run from the backend folder:   python -m tests.test_auth
 """
 
-import tempfile
-from pathlib import Path
+from sqlalchemy import func, select
 
-from app import database as db
-
-# Point the database at a temp file BEFORE the app starts, so tests never touch the real data/db.json
-db.DB_FILE = Path(tempfile.gettempdir()) / "almatyhelper-test-db.json"
-
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.main import app  # noqa: E402
-
-client = TestClient(app)
+from app.models import LoginSession, User
+from tests.fresh_db import client, reset, session
 
 
 def setup_function():
-    db.seed()
+    reset()
     client.cookies.clear()  # start every test logged out
 
 
@@ -37,7 +28,8 @@ def test_register_and_me():
     assert response.status_code == 201
     assert response.json()["email"] == "dana@mail.kz"
     assert client.get("/auth/me").json()["name"] == "Дана"  # registering also logs you in
-    assert db.users[response.json()["id"]]["password_hash"] != "secret123"  # not stored as plain text
+    with session() as db:
+        assert db.get(User, response.json()["id"]).password_hash != "secret123"  # not stored as plain text
 
 
 def test_register_validation():
@@ -71,6 +63,8 @@ def test_deleted_user_is_logged_out():
     user_id = register().json()["id"]
     assert client.delete(f"/users/{user_id}").status_code == 204
     assert client.get("/auth/me").status_code == 401
+    with session() as db:  # the login itself was deleted with the user
+        assert db.scalar(select(func.count()).select_from(LoginSession).where(LoginSession.user_id == user_id)) == 0
 
 
 if __name__ == "__main__":

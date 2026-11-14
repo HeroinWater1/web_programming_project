@@ -4,7 +4,7 @@
 import datetime as dt
 from enum import Enum
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class EventType(str, Enum):
@@ -39,6 +39,7 @@ class EventUpdate(BaseModel):
 
 
 class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)  # read the fields from a database object (app/models.py)
     id: int
     user_id: int
     title: str

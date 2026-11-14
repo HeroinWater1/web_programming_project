@@ -22,6 +22,30 @@ def turn_on_foreign_keys(connection, _record):
 TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+def get_test_db():
+    """Same as app.db.get_db (commit after the request, undo on any error), but on the test database."""
+    db = TestingSession()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+# The API under test talks to the test database. No "with TestClient(...)", so the app's startup
+# (which seeds the real PostgreSQL) doesn't run here.
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.db import get_db  # noqa: E402
+from app.main import app  # noqa: E402
+
+app.dependency_overrides[get_db] = get_test_db
+client = TestClient(app)
+
+
 def reset() -> None:
     """Empty database with the demo data, like a first start."""
     Base.metadata.drop_all(engine)

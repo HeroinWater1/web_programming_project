@@ -3,7 +3,7 @@
 import datetime as dt
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Transport(str, Enum):
@@ -54,6 +54,7 @@ class TripQuoteOut(BaseModel):
 
 
 class TripOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)  # read the fields from a database object (app/models.py)
     id: int
     user_id: int
     place_id: int

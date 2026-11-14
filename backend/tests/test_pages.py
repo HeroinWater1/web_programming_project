@@ -3,23 +3,11 @@
 Run from the backend folder:   python -m tests.test_pages
 """
 
-import tempfile
-from pathlib import Path
-
-from app import database as db
-
-# Point the database at a temp file BEFORE the app starts, so tests never touch the real data/db.json
-db.DB_FILE = Path(tempfile.gettempdir()) / "almatyhelper-test-db.json"
-
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.main import app  # noqa: E402
-
-client = TestClient(app)
+from tests.fresh_db import client, reset
 
 
 def setup_function():
-    db.seed()
+    reset()
     client.cookies.clear()
 
 

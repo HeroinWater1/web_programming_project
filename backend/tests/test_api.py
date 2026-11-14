@@ -1,24 +1,17 @@
 """Tests for all three workflows: successful requests, invalid input and business rule errors.
 
 Run from the backend folder:   python -m tests.test_api     (or: pytest, if installed)
-Each test starts from the same demo data (database.seed()).
+Each test starts from a fresh test database with the demo data (tests/fresh_db.py).
 """
 
-import tempfile
 from datetime import timedelta
-from pathlib import Path
 
-from app import database as db
+from sqlalchemy import func, select
 
-# Point the database at a temp file BEFORE the app starts, so tests never touch the real data/db.json
-db.DB_FILE = Path(tempfile.gettempdir()) / "almatyhelper-test-db.json"
-
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.main import app  # noqa: E402
-from app.utils import now_in_almaty  # noqa: E402
-
-client = TestClient(app)
+from app.models import Event, Review, Trip, favorites
+from app.services import places as places_service
+from app.utils import now_in_almaty
+from tests.fresh_db import client, reset, session
 
 TODAY = now_in_almaty().date()
 TOMORROW = str(TODAY + timedelta(days=1))
@@ -28,7 +21,7 @@ YESTERDAY = str(TODAY - timedelta(days=1))
 
 def setup_function():
     """pytest calls this before every test; the runner at the bottom does too."""
-    db.seed()
+    reset()
 
 
 def new_event(**changes):
@@ -75,8 +68,9 @@ def test_delete_user_with_planned_trip_is_refused_then_cascades():
     client.patch(f"/trips/{trip['id']}", json={"status": "cancelled"})
     assert client.delete("/users/1").status_code == 204
     # nothing points to the deleted user any more
-    assert all(review["user_id"] != 1 for review in db.reviews.values())
-    assert all(pair[0] != 1 for pair in db.favorites)
+    with session() as db:
+        assert db.scalars(select(Review).where(Review.user_id == 1)).all() == []
+        assert db.execute(select(favorites).where(favorites.c.user_id == 1)).all() == []
     assert client.get("/places/2").json()["reviews_count"] == 0
 
 
@@ -226,7 +220,8 @@ def test_budget():
     client.patch("/users/2", json={"monthly_budget": 3000})
     expensive = new_trip(user_id=2, place_id=8, transport="taxi")  # restaurant: 5000 тг check
     assert expensive.status_code == 400 and "budget" in expensive.json()["message"]
-    assert len(db.events) == 0  # nothing was saved
+    with session() as db:
+        assert db.scalar(select(func.count()).select_from(Event)) == 0  # nothing was saved
 
     cheap = new_trip(user_id=2, place_id=1, transport="bus").json()
     tomorrow = TODAY + timedelta(days=1)
@@ -246,12 +241,43 @@ def test_trip_status_flow():
     assert client.patch(f"/trips/{trip['id']}", json={"status": "completed"}).status_code == 409
 
     second = new_trip().json()
-    db.trips[second["id"]]["date"] = TODAY  # pretend the day has come
+    with session() as db:  # pretend the day has come
+        db.get(Trip, second["id"]).date = TODAY
+        db.commit()
     assert client.patch(f"/trips/{second['id']}", json={"status": "completed"}).json()["status"] == "completed"
     assert len(client.get("/trips", params={"user_id": 1, "status": "completed"}).json()) == 1
 
     assert client.delete(f"/trips/{second['id']}").status_code == 204
     assert client.get(f"/trips/{second['id']}").status_code == 404
+
+
+# ---------- The database ----------
+
+PLACE_BODY = {"name": "Kinopark Esentai", "category": "cinema", "district": "Медеуский", "lat": 43.218, "lon": 76.928, "avg_check": 3000}
+
+
+def test_failed_trip_leaves_no_trip():
+    new_event(start_time="15:30", end_time="16:00")
+    assert new_trip().status_code == 409  # its calendar event would overlap
+    assert client.get("/trips", params={"user_id": 1}).json() == []  # the trip was undone too
+
+
+def test_integrity_error_is_409():
+    original = places_service._check_name_free
+    places_service._check_name_free = lambda *args, **kwargs: None  # let the duplicate reach the database
+    try:
+        response = client.post("/places", json={**PLACE_BODY, "name": "Медеу"})
+        assert response.status_code == 409
+        assert response.json() == {"error": "conflict", "message": "This change conflicts with existing data"}
+    finally:
+        places_service._check_name_free = original
+
+
+def test_data_survives_a_new_session():
+    trip = new_trip().json()
+    with session() as db:  # a new session is what a restarted backend sees
+        saved = db.get(Trip, trip["id"])
+        assert saved.event is not None and saved.place.name == "Парк Горького"
 
 
 if __name__ == "__main__":

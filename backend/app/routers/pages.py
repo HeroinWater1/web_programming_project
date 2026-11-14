@@ -5,9 +5,11 @@ The calendar is for logged-in users: without a valid session cookie the server s
 
 from pathlib import Path
 
-from fastapi import APIRouter, Cookie
+from fastapi import APIRouter, Cookie, Depends
 from fastapi.responses import FileResponse, RedirectResponse
+from sqlalchemy.orm import Session
 
+from app.db import get_db
 from app.services.auth import current_user
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder, where index.html lives
@@ -38,8 +40,8 @@ def traffic_data():
 
 
 @router.get("/calendar.html")
-def calendar_page(session: str | None = Cookie(default=None)):
-    if current_user(session) is None:
+def calendar_page(session: str | None = Cookie(default=None), db: Session = Depends(get_db)):
+    if current_user(db, session) is None:
         return RedirectResponse("/login.html", status_code=303)
     # no-store: the browser must ask us every time, otherwise it shows its saved copy even after logout
     return FileResponse(ROOT / "calendar.html", headers={"Cache-Control": "no-store"})

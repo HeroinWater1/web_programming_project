@@ -3,7 +3,7 @@
 import datetime as dt
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import Latitude, Longitude
 
@@ -60,6 +60,7 @@ class ReviewCreate(BaseModel):
 
 
 class ReviewOut(ReviewCreate):
+    model_config = ConfigDict(from_attributes=True)  # read the fields from a database object (app/models.py)
     id: int
     place_id: int
     created_at: dt.datetime
