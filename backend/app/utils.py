@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5
 """Small helpers used by several services."""
 
 import hashlib

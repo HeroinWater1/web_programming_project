@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Shared helpers used by all three students
 
 // Center of Almaty, used when the user hasn't entered an address yet

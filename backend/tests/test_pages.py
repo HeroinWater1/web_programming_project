@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5 (just run it)
 """The website is served by the same app; the calendar page needs a login.
 
 Run from the backend folder:   python -m tests.test_pages

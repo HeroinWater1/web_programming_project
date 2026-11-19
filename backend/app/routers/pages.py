@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; the only new thing is Depends(get_db, scope="function"): Nurdaulet explains it (point 6)
 """Nurdaulet: the website's pages. They are served by the same app as the API, so it is one website.
 
 The calendar is for logged-in users: without a valid session cookie the server sends you to the login page.

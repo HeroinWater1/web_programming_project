@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; the only new thing is Depends(get_db, scope="function"): Nurdaulet explains it (point 6)
 """Sakhi: /users endpoints. Routers only take the request, call a service and return the result."""
 
 from fastapi import APIRouter, Depends

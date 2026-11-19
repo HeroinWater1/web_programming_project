@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
 """Types shared by several schemas."""
 
 from typing import Annotated

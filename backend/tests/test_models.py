@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Sakhi: constraints, relationships, cascade; Akzhol: test_seed_inserts_demo_data_once
 """The database tables: demo data, relationships, constraints, cascades.
 
 Run from the backend folder:   python -m tests.test_models

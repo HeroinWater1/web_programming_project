@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; the only new thing is Depends(get_db, scope="function"): Nurdaulet explains it (point 6)
 """Nurdaulet: /auth endpoints. The login token travels in the "session" cookie."""
 
 from fastapi import APIRouter, Cookie, Depends, Response

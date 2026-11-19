@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Student 1: the logged-in user's calendar events, stored in our backend (/events). Used on both pages:
 // calendar.html shows and edits them, index.html uses them for busy days and "Запланировать".
 // The site and the API are one app, so paths like "/events" go to our own server.

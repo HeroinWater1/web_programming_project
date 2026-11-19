@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
 """Akzhol: place, review and favorite models."""
 
 import datetime as dt

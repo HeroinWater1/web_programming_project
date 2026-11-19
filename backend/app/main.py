@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Nurdaulet: lifespan (demo data on start); Sakhi: handle_integrity_error (database rule → 409, point 5). The rest: SKIP — already defended in assignment 5
 """almatyHelper: the website and its API in one app.
 
 Start from the project folder:  python run.py   → http://127.0.0.1:8000  (Swagger: /docs)

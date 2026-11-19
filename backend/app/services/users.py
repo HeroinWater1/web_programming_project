@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
 """Sakhi: user logic."""
 
 from sqlalchemy import select

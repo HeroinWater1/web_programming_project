@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Student 2: search places with 2GIS, open/closed now, distance, budget check, favorites
 
 // avgCheck is our own guess of the average bill, 2GIS doesn't give prices

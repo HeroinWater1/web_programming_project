@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Sakhi: choice, User, Event, LoginSession (point 2); Akzhol: favorites, Place, the lower(name) index, Review (point 2); Nurdaulet: Trip (one-to-one)
 """The database tables. Each class is one table; relationship() links them (one-to-many and many-to-many).
 
 Column names are the same as the fields of the API's responses, so the Pydantic *Out schemas read them directly.

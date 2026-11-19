@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND only these — Nurdaulet: test_failed_trip_leaves_no_trip, test_failed_save_is_not_reported_as_success; Sakhi: test_integrity_error_is_409; Akzhol: test_data_survives_a_new_session. The rest: SKIP — already defended in assignment 5
 """Tests for all three workflows: successful requests, invalid input and business rule errors.
 
 Run from the backend folder:   python -m tests.test_api     (or: pytest, if installed)

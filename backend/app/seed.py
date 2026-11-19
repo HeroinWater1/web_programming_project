@@ -1,4 +1,5 @@
-"""Nurdaulet: demo data, added when the app starts and the tables are still empty.
+# Assignment 6: DEFEND — Akzhol (point 4: demo data only into empty tables, so a restart never duplicates it)
+"""Akzhol: demo data, added when the app starts and the tables are still empty.
 
 Each table is checked on its own: deleting every user must not make the next start fail on the places.
 """

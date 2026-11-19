@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Student 2: current weather + 5-day forecast + air quality (Open-Meteo, free, no API key), outfit tips
 
 let currentWeather = null; // used by places.js and transport.js; null until loaded

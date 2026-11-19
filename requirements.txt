@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Nurdaulet (point 1: sqlalchemy, alembic, psycopg were added)
 fastapi==0.143.0
 pydantic==2.13.4
 uvicorn==0.23.2

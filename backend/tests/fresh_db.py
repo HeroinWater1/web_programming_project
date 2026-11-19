@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Nurdaulet (point 6: the test database, dependency_overrides[get_db])
 """A fresh, empty database for tests: SQLite in memory, built from the same models as PostgreSQL.
 
 Tests don't need Docker this way. The real PostgreSQL path is checked by running the app (see README).

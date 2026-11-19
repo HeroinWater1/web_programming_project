@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5 (just run it)
 """Register, login, logout. The TestClient keeps the session cookie between requests, like a browser.
 
 Run from the backend folder:   python -m tests.test_auth

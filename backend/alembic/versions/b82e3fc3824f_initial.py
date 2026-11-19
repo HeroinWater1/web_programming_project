@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Akzhol (point 3: the migration, upgrade() creates the tables, downgrade() drops them)
 """initial
 
 Revision ID: b82e3fc3824f

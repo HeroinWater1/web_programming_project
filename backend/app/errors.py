@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5
 """Errors that services raise. main.py turns each one into a JSON response with its status code.
 
 Services don't know about HTTP; they only say *what* went wrong.

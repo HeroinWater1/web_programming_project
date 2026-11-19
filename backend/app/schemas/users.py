@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
 """Sakhi: user models."""
 
 from pydantic import BaseModel, ConfigDict, Field

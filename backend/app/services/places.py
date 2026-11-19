@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Akzhol: only add_favorite (many-to-many). The rest: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
 """Akzhol: places search, reviews (rating = their average) and favorites."""
 
 from statistics import mean

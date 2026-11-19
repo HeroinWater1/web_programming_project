@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Student 3: where the user is, traffic now, real routes from 2GIS (taxi + bus), budget table
 
 let traffic = null;   // data/traffic.json

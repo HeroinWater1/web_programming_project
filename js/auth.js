@@ -1,3 +1,4 @@
+// Assignment 6: SKIP — the website, already defended
 // Nurdaulet: who is logged in, the login/logout part of the menu, and the login and register forms.
 // Loaded on every page, right after utils.js. The server keeps the login in a "session" cookie,
 // and the browser sends that cookie with every request to our app by itself.

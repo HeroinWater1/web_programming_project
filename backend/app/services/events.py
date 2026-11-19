@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
 """Sakhi: calendar logic. No events in the past, no overlapping times, trip events belong to their trip."""
 
 import calendar

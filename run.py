@@ -1,3 +1,4 @@
+# Assignment 6: DEFEND — Nurdaulet (point 1: starts Docker, waits for PostgreSQL, alembic upgrade head, starts the app)
 """Start almatyHelper (database + website + API):  python run.py   or double-click this file.
 
 1. starts PostgreSQL in Docker (docker-compose.yml)   2. waits until it answers

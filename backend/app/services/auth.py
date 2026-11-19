@@ -1,3 +1,4 @@
+# Assignment 6: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
 """Nurdaulet: registration, login and sessions.
 
 A session is a random token: the database keeps token → user (table "sessions"), the browser keeps the token in a cookie.
