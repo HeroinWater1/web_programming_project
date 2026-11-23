@@ -1,18 +1,30 @@
-// Assignment 6: SKIP — the website, already defended
+// Assignment 7: DEFEND — Nurdaulet (the website side of JWT: keep the token, send it as "Authorization: Bearer")
 // Nurdaulet: who is logged in, the login/logout part of the menu, and the login and register forms.
-// Loaded on every page, right after utils.js. The server keeps the login in a "session" cookie,
-// and the browser sends that cookie with every request to our app by itself.
+// Loaded on every page, right after utils.js. POST /auth/login gives a JWT access token; we keep it in
+// localStorage and send it with every request to our API (withToken). Logging out = forgetting the token.
 
 let currentUser = null; // the logged-in user from GET /auth/me, or null
 
 // Every page waits for this before it asks the server for the user's own data
 const userReady = loadCurrentUser();
 
+// Adds our token to fetch options: { headers: { Authorization: "Bearer <token>" } }. Only for our own API.
+function withToken(options = {}) {
+  const token = localStorage.getItem("token");
+  if (!token) return options;
+  return { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } };
+}
+
 async function loadCurrentUser() {
   try {
-    currentUser = await getJson("/auth/me");
+    currentUser = localStorage.getItem("token") ? await getJson("/auth/me", withToken()) : null;
   } catch (error) {
-    currentUser = null; // 401: not logged in
+    currentUser = null; // 401: the token expired or is wrong
+    localStorage.removeItem("token");
+  }
+  // The calendar is personal: without a login, go to the login page
+  if (!currentUser && location.pathname.endsWith("calendar.html")) {
+    location.href = "login.html";
   }
   renderAuthNav();
   return currentUser;
@@ -26,22 +38,24 @@ function renderAuthNav() {
   box.querySelector("button").addEventListener("click", logout);
 }
 
-async function logout() {
-  await getJson("/auth/logout", { method: "POST" });
+function logout() {
+  localStorage.removeItem("token"); // a JWT can't be "closed" on the server; it simply expires in 60 minutes
   location.href = "index.html";
 }
 
-// Sends a login or register form to the server; on success goes to the home page, on error shows why
+function postJson(url, body) {
+  return getJson(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
+// Sends a login or register form; registering is followed by a login. Then keeps the token and goes home.
 async function sendAuthForm(event, url, body) {
   event.preventDefault();
   const error = document.getElementById("auth-error");
   error.textContent = "";
   try {
-    await getJson(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    if (url === "/auth/register") await postJson(url, body);
+    const token = await postJson("/auth/login", { email: body.email, password: body.password });
+    localStorage.setItem("token", token.access_token);
     location.href = "index.html";
   } catch (problem) {
     error.textContent = problem.message; // e.g. "Wrong email or password"

@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet (point 6: the test database, dependency_overrides[get_db])
+# Assignment 7: DEFEND — Akzhol (point 6: log_in_as gives the test client a user's token). The rest: SKIP
 """A fresh, empty database for tests: SQLite in memory, built from the same models as PostgreSQL.
 
 Tests don't need Docker this way. The real PostgreSQL path is checked by running the app (see README).
@@ -9,7 +9,12 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base
+from app import security
+from app.security import create_access_token
 from app.seed import seed_demo_data
+
+# Fewer hashing rounds in tests only: the real 600 000 make every reset() take a second
+security.ITERATIONS = 1_000
 
 # StaticPool: one shared connection, so every session sees the same in-memory database
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -59,3 +64,18 @@ def reset() -> None:
 def session():
     """A new database session, for checking the data directly in a test."""
     return TestingSession()
+
+
+# The demo accounts after reset(): users 1 and 2, and the admin 3 (all with password almaty2026)
+ALIYA, TIMUR, ADMIN = 1, 2, 3
+
+
+def log_in_as(user_id: int | None) -> None:
+    """Every next request of the test client sends this user's token; None = logged out.
+
+    The token is made directly (no POST /auth/login), because checking a password is slow on purpose.
+    test_auth.py tests the real login.
+    """
+    client.headers.pop("Authorization", None)
+    if user_id is not None:
+        client.headers["Authorization"] = f"Bearer {create_access_token(user_id)}"

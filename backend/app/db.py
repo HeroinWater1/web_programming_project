@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet (point 1: DATABASE_URL, engine; point 6: get_db, one session per request)
+# Assignment 7: SKIP — unchanged (defended in assignment 6 or earlier)
 """Nurdaulet: the connection to PostgreSQL and one database session per request.
 
 The address comes from the DATABASE_URL environment variable. Without it, the app uses the PostgreSQL

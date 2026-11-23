@@ -1,15 +1,15 @@
-# Assignment 6: SKIP — already defended in assignment 5 (just run it)
-"""The website is served by the same app; the calendar page needs a login.
+# Assignment 7: SKIP — only the calendar test changed: the page is public, its data needs a token
+"""The website is served by the same app.
 
 Run from the backend folder:   python -m tests.test_pages
 """
 
-from tests.fresh_db import client, reset
+from tests.fresh_db import client, log_in_as, reset
 
 
 def setup_function():
     reset()
-    client.cookies.clear()
+    log_in_as(None)
 
 
 def test_home_and_files():
@@ -28,18 +28,10 @@ def test_browser_always_checks_for_new_versions():
         assert client.get(url).headers.get("cache-control") == "no-cache", url
 
 
-def test_calendar_needs_login():
-    response = client.get("/calendar.html", follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == "/login.html"
-
-    client.cookies.set("session", "made-up-token")
-    assert client.get("/calendar.html", follow_redirects=False).status_code == 303
-
-    client.post("/auth/login", json={"email": "aliya@mail.kz", "password": "almaty2026"})
-    calendar = client.get("/calendar.html")
-    assert "month-grid" in calendar.text
-    # the browser must ask the server every time, or it shows its saved copy after logout
-    assert calendar.headers["cache-control"] == "no-store"
+def test_calendar_page_is_served_but_its_data_needs_a_token():
+    # js/auth.js sends a visitor without a token to login.html; the page itself holds no one's data
+    assert "month-grid" in client.get("/calendar.html").text
+    assert client.get("/events").status_code == 401
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
+# Assignment 7: DEFEND — Nurdaulet (point 2: RegisterIn validates sign-up; TokenOut is what login returns)
 """Nurdaulet: register and login forms."""
 
 from pydantic import BaseModel, Field
@@ -15,3 +15,8 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: str = Field(min_length=1, max_length=254, examples=["aliya@mail.kz"])
     password: str = Field(min_length=1, max_length=128, examples=["almaty2026"])
+
+
+class TokenOut(BaseModel):
+    access_token: str = Field(description="Send it as: Authorization: Bearer <access_token>")
+    token_type: str = Field(examples=["bearer"])

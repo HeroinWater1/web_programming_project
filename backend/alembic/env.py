@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Akzhol (point 3, Alembic: reads DATABASE_URL and our models)
+# Assignment 7: SKIP — unchanged (defended in assignment 6 or earlier)
 """Alembic: applies the migrations in alembic/versions to the database in DATABASE_URL (see app/db.py).
 
 From the backend folder:  alembic upgrade head            → create / update the tables

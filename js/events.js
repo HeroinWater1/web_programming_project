@@ -1,4 +1,4 @@
-// Assignment 6: SKIP — the website, already defended
+// Assignment 7: SKIP — only api() changed: it sends the login token (withToken from auth.js)
 // Student 1: the logged-in user's calendar events, stored in our backend (/events). Used on both pages:
 // calendar.html shows and edits them, index.html uses them for busy days and "Запланировать".
 // The site and the API are one app, so paths like "/events" go to our own server.
@@ -15,10 +15,10 @@ const EVENT_TYPES = {
 // A copy of the user's events from the server. Pages read it directly, so drawing stays simple and instant.
 let events = [];
 
-// Every call to our backend goes through here
+// Every call to our backend goes through here, with the login token
 async function api(path, options) {
   try {
-    return await getJson(path, options);
+    return await getJson(path, withToken(options));
   } catch (error) {
     // fetch() throws a TypeError when it can't reach the server at all
     if (error instanceof TypeError) {

@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND only these — Nurdaulet: test_failed_trip_leaves_no_trip, test_failed_save_is_not_reported_as_success; Sakhi: test_integrity_error_is_409; Akzhol: test_data_survives_a_new_session. The rest: SKIP — already defended in assignment 5
+# Assignment 7: SKIP — the same tests as before; they now run as the admin, who may do everything (test_security.py checks who may do what)
 """Tests for all three workflows: successful requests, invalid input and business rule errors.
 
 Run from the backend folder:   python -m tests.test_api     (or: pytest, if installed)
@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.models import Event, Review, Trip, favorites
 from app.services import places as places_service
 from app.utils import now_in_almaty
-from tests.fresh_db import client, reset, session
+from tests.fresh_db import ADMIN, client, log_in_as, reset, session
 
 TODAY = now_in_almaty().date()
 TOMORROW = str(TODAY + timedelta(days=1))
@@ -25,6 +25,7 @@ YESTERDAY = str(TODAY - timedelta(days=1))
 def setup_function():
     """pytest calls this before every test; the runner at the bottom does too."""
     reset()
+    log_in_as(ADMIN)
 
 
 def new_event(**changes):

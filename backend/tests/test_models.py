@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Sakhi: constraints, relationships, cascade; Akzhol: test_seed_inserts_demo_data_once
+# Assignment 7: SKIP — only the user count changed (the demo admin is the third user)
 """The database tables: demo data, relationships, constraints, cascades.
 
 Run from the backend folder:   python -m tests.test_models
@@ -39,7 +39,7 @@ def test_seed_inserts_demo_data_once():
     with session() as db:
         seed_demo_data(db)  # a second start must not add the demo data again
         db.commit()
-        assert count(db, User) == 2
+        assert count(db, User) == 3  # Алия, Тимур and the admin
         assert count(db, Place) == 8
         assert count(db, Review) == 3
         assert [place.id for place in db.get(User, 1).favorite_places] == [2]

@@ -1,7 +1,6 @@
-# Assignment 6: SKIP — already defended in assignment 5
+# Assignment 7: SKIP — hash_password moved to security.py
 """Small helpers used by several services."""
 
-import hashlib
 from datetime import date, datetime, time, timedelta, timezone
 from math import asin, cos, radians, sin, sqrt
 
@@ -26,11 +25,6 @@ def add_minutes(start: time, minutes: int) -> time:
     if end.date() != date.today():
         return time(23, 59)
     return end.time()
-
-
-def hash_password(password: str) -> str:
-    """Passwords are never stored as they are, only this SHA-256 fingerprint of them."""
-    return hashlib.sha256(password.encode()).hexdigest()
 
 
 def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

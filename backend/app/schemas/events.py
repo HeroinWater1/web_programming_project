@@ -1,4 +1,4 @@
-# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
+# Assignment 7: SKIP — unchanged (defended in assignment 6 or earlier)
 """Sakhi: calendar event models."""
 
 # "import datetime as dt": a field called "date" would otherwise hide the type "date" inside the class

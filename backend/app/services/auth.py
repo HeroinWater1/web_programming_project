@@ -1,20 +1,15 @@
-# Assignment 6: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
-"""Nurdaulet: registration, login and sessions.
-
-A session is a random token: the database keeps token → user (table "sessions"), the browser keeps the token in a cookie.
-"""
-
-import secrets
+# Assignment 7: DEFEND — Nurdaulet (points 2 and 3: register hashes the password, login checks it and gives a JWT)
+"""Nurdaulet: registration and login. The token itself is made in app/security.py."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import UnauthorizedError
-from app.models import LoginSession, User
+from app.models import User
 from app.schemas.auth import LoginIn, RegisterIn
 from app.schemas.users import UserCreate
+from app.security import create_access_token, hash_password, verify_password
 from app.services import users
-from app.utils import hash_password
 
 
 def register(db: Session, data: RegisterIn) -> User:
@@ -23,35 +18,14 @@ def register(db: Session, data: RegisterIn) -> User:
     user = users.create_user(db, UserCreate(
         name=data.name, email=data.email, home_lat=43.2389, home_lon=76.9286, monthly_budget=0,
     ))
-    user.password_hash = hash_password(data.password)
+    user.password_hash = hash_password(data.password)  # never the password itself
     return user
 
 
-def login(db: Session, data: LoginIn) -> User:
+def login(db: Session, data: LoginIn) -> dict:
     email = data.email.strip().lower()
     user = db.scalar(select(User).where(User.email == email))
-    if user is not None and user.password_hash == hash_password(data.password):
-        return user
-    # The same message for an unknown email and a wrong password
-    raise UnauthorizedError("Wrong email or password")
-
-
-def start_session(db: Session, user_id: int) -> str:
-    token = secrets.token_urlsafe(32)
-    db.add(LoginSession(token=token, user_id=user_id))
-    db.flush()
-    return token
-
-
-def current_user(db: Session, token: str | None) -> User | None:
-    """The logged-in user for this cookie, or None (no cookie, unknown token, or the user was deleted)."""
-    if not token:
-        return None
-    login_session = db.get(LoginSession, token)
-    return db.get(User, login_session.user_id) if login_session else None
-
-
-def end_session(db: Session, token: str | None) -> None:
-    if token and (login_session := db.get(LoginSession, token)):
-        db.delete(login_session)
-        db.flush()
+    if user is None or not verify_password(data.password, user.password_hash):
+        # The same message for an unknown email and a wrong password
+        raise UnauthorizedError("Wrong email or password")
+    return {"access_token": create_access_token(user.id), "token_type": "bearer"}

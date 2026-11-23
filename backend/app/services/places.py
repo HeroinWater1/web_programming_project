@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Akzhol: only add_favorite (many-to-many). The rest: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
+# Assignment 7: DEFEND — Akzhol: get_review (the router checks the review's author). The rest: SKIP
 """Akzhol: places search, reviews (rating = their average) and favorites."""
 
 from statistics import mean
@@ -121,12 +121,16 @@ def add_review(db: Session, place_id: int, data: ReviewCreate) -> Review:
     return review
 
 
-def delete_review(db: Session, place_id: int, review_id: int) -> None:
+def get_review(db: Session, place_id: int, review_id: int) -> Review:
     get_place(db, place_id)
     review = db.get(Review, review_id)
     if review is None or review.place_id != place_id:
         raise NotFoundError(f"Review {review_id} not found for place {place_id}")
-    db.delete(review)
+    return review
+
+
+def delete_review(db: Session, place_id: int, review_id: int) -> None:
+    db.delete(get_review(db, place_id, review_id))
     db.flush()
 
 

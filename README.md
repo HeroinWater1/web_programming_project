@@ -2,7 +2,7 @@
 
 A city helper for people who live in Almaty: plan your days, find places, and know what a trip will cost before you go.
 
-**One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up and login. All data lives in **PostgreSQL** (SQLAlchemy models, Alembic migrations), running in Docker.
+**One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up, JWT login and access rules (user / admin). All data lives in **PostgreSQL** (SQLAlchemy models, Alembic migrations), running in Docker.
 
 ## 🚀 How to run
 
@@ -20,12 +20,14 @@ Then open **http://127.0.0.1:8000**. You can also double-click `run.py`.
 The same by hand, from the project folder: `docker compose up -d db`, then `cd backend` → `alembic upgrade head` → `uvicorn app.main:app --reload`.
 
 - **Swagger UI** (every API endpoint): http://127.0.0.1:8000/docs
-- **Demo accounts:** `aliya@mail.kz` and `timur@mail.kz`, password `almaty2026`. Or register your own.
-- **Data** stays in PostgreSQL between restarts (Docker volume `pgdata`), logins too. On the first start the app adds the demo data (2 users, 8 places, 3 reviews, 1 favorite) to the empty tables. To wipe everything and start fresh: `docker compose down -v`.
+- **Demo accounts** (password `almaty2026`): `aliya@mail.kz` (user 1), `timur@mail.kz` (user 2), `admin@mail.kz` (admin). Or register your own.
+- **Swagger with a login:** `POST /auth/login` → copy `access_token` → the **Authorize** button (top right) → paste it. Now every request sends `Authorization: Bearer <token>`.
+- **JWT_SECRET** (environment variable): the key that signs tokens. Without it a development key is used; set your own for a real server.
+- **Data** stays in PostgreSQL between restarts (Docker volume `pgdata`). On the first start the app adds the demo data (2 users, 8 places, 3 reviews, 1 favorite) to the empty tables, and the admin account if there is no admin yet. To wipe everything and start fresh: `docker compose down -v`.
 - **Database address:** the `DATABASE_URL` environment variable. Without it the app uses the Docker database: `postgresql+psycopg://almaty:almaty@localhost:5433/almatyhelper` (port **5433** on your computer, so it never clashes with another PostgreSQL on 5432). To use another database: `set DATABASE_URL=postgresql+psycopg://user:password@host:5432/dbname` (Windows) or `export DATABASE_URL=...` (Mac/Linux) before starting.
 - **2GIS key** (places and routes on the home page): copy `js/config.example.js` to `js/config.js` and put your key there (dev.2gis.com). Without it, the site still works and shows our own place list.
 
-**Tests** (from `backend/`): `python -m tests.test_models`, `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_pages`. They run on a fresh in-memory SQLite database built from the same models (`tests/fresh_db.py`), so they don't need Docker and never touch your PostgreSQL data. `pytest` works too, if installed.
+**Tests** (from `backend/`): `python -m tests.test_models`, `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_security`, `python -m tests.test_pages`. They run on a fresh in-memory SQLite database built from the same models (`tests/fresh_db.py`), so they don't need Docker and never touch your PostgreSQL data. `pytest` works too, if installed.
 
 ---
 
@@ -39,26 +41,27 @@ The same by hand, from the project folder: `docker compose up -d db`, then `cd b
 | 2 | **Places** (places + reviews + favorites) | Search by category, name, max price, min rating; sort by rating, price or distance. A place's rating is the average of its reviews. One review per user per place. A place name is unique. A place used by trips can't be deleted. |
 | 3 | **Trips and budget** (users + places + events) | Price quote: distance × road factor, rush hour and weather multipliers (`data/traffic.json`). Walking only up to 3 km. A trip must fit the user's **monthly budget**. Planning a trip **creates a calendar event**, so it can't overlap other plans. Status: `planned` → `completed` (not before its day) or `cancelled` (frees the calendar). Finished trips never change again. |
 
-**Sign-up and login:**
-- The password must be at least 8 characters, and the email can't be taken already.
-- Passwords are stored only as a SHA-256 hash, never as typed.
-- Login keeps a random token in the `session` cookie. Logout ends it.
-- `calendar.html` is only for logged-in users; others are sent to the login page.
+**Sign-up, login and access rules** (`backend/app/security.py`):
+- The password must be at least 8 characters, and the email can't be taken already (409).
+- Passwords are stored only as a salted PBKDF2-SHA256 hash (600 000 rounds), never as typed.
+- `POST /auth/login` returns a **JWT access token** (valid 60 minutes). Every protected endpoint needs `Authorization: Bearer <token>`; without one, or with a wrong or expired one: **401**.
+- Roles: `user` and `admin`. **Anyone** (no login) may read places and their reviews. A **user** may read and change only their **own** profile, events, trips, reviews, favorites and budget; someone else's: **403**. An **admin** may do everything, and is the only one who can list or add users and add, change or delete places.
+- The website keeps the token in `localStorage` and sends it with every request to our API. Logout = forgetting the token. `calendar.html` sends you to the login page if you have no valid token.
 
 ## 📡 Endpoints
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/auth/register` | Sign up (name, email, password) and log in |
-| POST | `/auth/login`, `/auth/logout` | Log in (sets the `session` cookie) / log out |
-| GET | `/auth/me` | Who is logged in (401 if nobody) |
-| POST, GET | `/users` | Create / list users |
+| POST | `/auth/register` | Sign up (name, email, password) |
+| POST | `/auth/login` | Log in: returns `{"access_token": ..., "token_type": "bearer"}` |
+| GET | `/auth/me` | Who is logged in (401 without a valid token) |
+| POST, GET | `/users` | Create / list users (admin only) |
 | GET, PATCH, DELETE | `/users/{user_id}` | One user |
 | POST, GET | `/events` | Add an event / list with `?user_id=&date_from=&date_to=&type=` |
 | GET, PATCH, DELETE | `/events/{event_id}` | One event |
 | GET | `/users/{user_id}/free-days?year=&month=` | Days without events |
-| GET, POST | `/places` | Search with `?category=&search=&max_check=&min_rating=&near_lat=&near_lon=&sort_by=` / add |
-| GET, PATCH, DELETE | `/places/{place_id}` | One place with its rating |
+| GET, POST | `/places` | Search with `?category=&search=&max_check=&min_rating=&near_lat=&near_lon=&sort_by=` (no login) / add (admin) |
+| GET, PATCH, DELETE | `/places/{place_id}` | One place with its rating (no login); change / delete (admin) |
 | GET, POST | `/places/{place_id}/reviews` | Reviews of a place |
 | DELETE | `/places/{place_id}/reviews/{review_id}` | Delete a review |
 | GET | `/users/{user_id}/favorites` | Favorite places |
@@ -74,7 +77,8 @@ The same by hand, from the project folder: `docker compose up -d db`, then `cd b
 |---|---|---|
 | 200 / 201 / 204 | OK / created / deleted | the resource / nothing |
 | 400 | A business rule is broken (past date, over budget, too far to walk) | `{"error": "business_rule", "message": "..."}` |
-| 401 | Not logged in, or wrong email or password | `{"error": "unauthorized", "message": "Wrong email or password"}` |
+| 401 | No token, a wrong or expired token, or wrong email or password | `{"error": "unauthorized", "message": "Wrong email or password"}` |
+| 403 | Logged in, but not allowed (someone else's data, or admin only) | `{"error": "forbidden", "message": "You can only access your own data"}` |
 | 404 | The id doesn't exist | `{"error": "not_found", "message": "User 99 not found"}` |
 | 409 | Clash with existing data (duplicate, overlap, wrong status) | `{"error": "conflict", "message": "..."}` |
 | 422 | Wrong types or constraints (Pydantic) | FastAPI's list of field errors |
@@ -83,13 +87,12 @@ The same by hand, from the project folder: `docker compose up -d db`, then `cd b
 
 | Table | What | Keys and rules |
 |---|---|---|
-| `users` | name, email, home location, monthly budget, password hash | email unique; budget ≥ 0 |
+| `users` | name, email, home location, monthly budget, password hash, role | email unique; budget ≥ 0; role `user` or `admin` |
 | `places` | name, category, district, location, average bill | name unique in any case (`lower(name)`); bill ≥ 0 |
 | `events` | a user's calendar: title, date, start/end time, type | → `users` (deleted with the user); both times or none, end after start; `trip_id` → `trips` for a trip's event |
 | `trips` | user, place, date, transport, weather, status, prices | → `users` (deleted with the user), → `places` (a place with trips can't be deleted); status planned / completed / cancelled |
 | `reviews` | rating 1–5 and text of a place by a user | → `places`, → `users`; one review per user per place |
 | `favorites` | which user likes which place | link table: (`user_id`, `place_id`) is the key |
-| `sessions` | login tokens from the `session` cookie | → `users` (a deleted user is logged out) |
 
 **Relationships:** one-to-many: a user has many events, trips and reviews; a place has many reviews and trips. One-to-one: a trip has its calendar event. Many-to-many: users ↔ favorite places (through `favorites`). In code: `relationship()` in `backend/app/models.py`.
 
@@ -113,7 +116,8 @@ backend/
 │   ├── db.py            # DATABASE_URL, the engine, one session per request (get_db)
 │   ├── models.py        # the tables and their relationships (SQLAlchemy)
 │   ├── seed.py          # demo data for empty tables
-│   ├── errors.py        # NotFoundError (404), UnauthorizedError (401), ConflictError (409), BusinessRuleError (400)
+│   ├── security.py      # password hashes, JWT, get_current_user, require_admin, check_owner
+│   ├── errors.py        # NotFoundError (404), UnauthorizedError (401), ForbiddenError (403), ConflictError (409), BusinessRuleError (400)
 │   ├── utils.py         # Almaty time, distance, password hash
 │   ├── schemas/         # Pydantic models: what requests and responses look like
 │   │   └── auth.py  users.py  events.py  places.py  trips.py  common.py
@@ -121,10 +125,10 @@ backend/
 │   │   └── auth.py  users.py  events.py  places.py  trips.py
 │   └── routers/         # endpoints only: take the request → call a service → return
 │       └── auth.py  users.py  events.py  places.py  trips.py  pages.py (the website's pages)
-└── tests/               # fresh_db.py (test database)  test_models.py  test_api.py  test_auth.py  test_pages.py
+└── tests/               # fresh_db.py (test database)  test_models.py  test_api.py  test_auth.py  test_security.py  test_pages.py
 ```
 
-A request goes **router → service → database**: the router gets a session from `get_db` and passes it on, the service checks the rules and reads or writes the models, and `get_db` commits at the end. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no logic.
+A request goes **router → service → database**: the router gets a session from `get_db` and passes it on, the service checks the rules and reads or writes the models, and `get_db` commits at the end. When a rule is broken, the service raises an error from `errors.py`, and `main.py` turns it into the JSON response above. Routers contain no business logic; they only check who is calling (`security.py`: `get_current_user`, `check_owner`, `require_admin`).
 
 ## 👥 Who did what
 
@@ -145,14 +149,14 @@ Four pages share one menu: Главная, Адрес, Погода, Места,
 - `calendar.html`: your month calendar, with weather in the days. **Logged-in users only.**
 - `login.html`, `register.html`: the forms. After success you land on Главная.
 
-Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. The pages and the API come from the same server, so the browser sends the `session` cookie with every request by itself.
+Built with **plain HTML, CSS and JavaScript** (`async/await` + `fetch`), no frameworks. The pages and the API come from the same server, and `js/auth.js` adds the login token to every request to our API.
 
 ### 🔌 How the website uses the API
 
 | On the site | API call | File |
 |---|---|---|
 | Every page opens: who is logged in? | `GET /auth/me` | `js/auth.js` |
-| Login / register forms, «Выйти» | `POST /auth/login`, `/auth/register`, `/auth/logout` | `js/auth.js` |
+| Login / register forms, «Выйти» | `POST /auth/login`, `/auth/register` | `js/auth.js` |
 | Calendar page opens, main page forecast marks busy days | `GET /events?user_id=<you>` | `js/events.js` → `loadEvents()` |
 | Calendar: «Добавить в этот день» | `POST /events` (the server refuses past dates and overlapping times, and the page shows its message) | `js/events.js` → `addEvent()` |
 | Calendar: ✕ on an event | `DELETE /events/{id}` | `js/events.js` → `deleteEvent()` |

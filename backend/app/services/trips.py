@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet: only create_trip (flush, then rollback of the whole request if the event fails). The rest: SKIP — already defended in assignment 5; only the storage changed (dicts → database session db)
+# Assignment 7: SKIP — unchanged (defended in assignment 6 or earlier)
 """Nurdaulet: trip price (distance, rush hour, weather), monthly budget, and the trip workflow.
 
 Planning a trip touches three resources: it checks the user's budget, reads the place,

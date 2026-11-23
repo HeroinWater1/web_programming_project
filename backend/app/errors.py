@@ -1,4 +1,4 @@
-# Assignment 6: SKIP — already defended in assignment 5
+# Assignment 7: DEFEND — Akzhol: ForbiddenError and the 401/403 responses (point 5). The rest: SKIP
 """Errors that services raise. main.py turns each one into a JSON response with its status code.
 
 Services don't know about HTTP; they only say *what* went wrong.
@@ -23,9 +23,15 @@ class NotFoundError(AppError):
 
 
 class UnauthorizedError(AppError):
-    """Not logged in, or wrong email or password."""
+    """Not logged in (no token, bad or expired token), or wrong email or password."""
     status_code = 401
     error = "unauthorized"
+
+
+class ForbiddenError(AppError):
+    """Logged in, but not allowed: someone else's data, or an admin-only action."""
+    status_code = 403
+    error = "forbidden"
 
 
 class ConflictError(AppError):
@@ -49,6 +55,8 @@ class ErrorOut(BaseModel):
 # Added to every router, so Swagger lists these responses for each endpoint
 ERROR_RESPONSES = {
     400: {"model": ErrorOut, "description": "Business rule broken"},
+    401: {"model": ErrorOut, "description": "Not logged in (missing, invalid or expired token)"},
+    403: {"model": ErrorOut, "description": "Not allowed (someone else's data, or admin only)"},
     404: {"model": ErrorOut, "description": "Resource not found"},
     409: {"model": ErrorOut, "description": "Conflict with existing data"},
 }

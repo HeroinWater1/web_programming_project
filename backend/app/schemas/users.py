@@ -1,9 +1,17 @@
-# Assignment 6: SKIP — already defended in assignment 5 (Pydantic schemas didn't change)
+# Assignment 7: DEFEND — Sakhi: Role and the role field of UserOut (point 5). The rest: SKIP
 """Sakhi: user models."""
+
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import Latitude, Longitude
+
+class Role(str, Enum):
+    """What a user may do: a user manages only their own data, an admin manages everything."""
+    user = "user"
+    admin = "admin"
+
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$"
 
@@ -28,3 +36,4 @@ class UserUpdate(BaseModel):
 class UserOut(UserCreate):
     model_config = ConfigDict(from_attributes=True)  # read the fields from a database object (app/models.py)
     id: int
+    role: Role

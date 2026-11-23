@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Sakhi: choice, User, Event, LoginSession (point 2); Akzhol: favorites, Place, the lower(name) index, Review (point 2); Nurdaulet: Trip (one-to-one)
+# Assignment 7: DEFEND — Sakhi: User.role and User.password_hash (point 1). The rest: SKIP
 """The database tables. Each class is one table; relationship() links them (one-to-many and many-to-many).
 
 Column names are the same as the fields of the API's responses, so the Pydantic *Out schemas read them directly.
@@ -13,6 +13,7 @@ from app.db import Base
 from app.schemas.events import EventType
 from app.schemas.places import Category
 from app.schemas.trips import TripStatus, Transport, Weather
+from app.schemas.users import Role
 
 
 def choice(enum_class) -> Enum:
@@ -42,7 +43,9 @@ class User(Base):
     home_lat: Mapped[float]
     home_lon: Mapped[float]
     monthly_budget: Mapped[int]
-    password_hash: Mapped[str | None] = mapped_column(String(64))  # empty for users made with POST /users
+    # "pbkdf2_sha256$iterations$salt$hash" (app/security.py); empty for users made with POST /users, they can't log in
+    password_hash: Mapped[str | None] = mapped_column(String(200))
+    role: Mapped[Role] = mapped_column(choice(Role), default=Role.user, server_default=Role.user.value)
 
     # One-to-many: deleting a user deletes these too
     events: Mapped[list["Event"]] = relationship(back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
@@ -142,11 +145,3 @@ class Review(Base):
 
     place: Mapped[Place] = relationship(back_populates="reviews")
     user: Mapped[User] = relationship(back_populates="reviews")
-
-
-class LoginSession(Base):
-    """A login: the token in the browser's "session" cookie → whose it is. Kept in the database, so logins survive a restart."""
-    __tablename__ = "sessions"
-
-    token: Mapped[str] = mapped_column(String(64), primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)

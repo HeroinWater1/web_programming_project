@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet: lifespan (demo data on start); Sakhi: handle_integrity_error (database rule → 409, point 5). The rest: SKIP — already defended in assignment 5
+# Assignment 7: SKIP — only the API description changed (how to log in in Swagger, the demo accounts)
 """almatyHelper: the website and its API in one app.
 
 Start from the project folder:  python run.py   → http://127.0.0.1:8000  (Swagger: /docs)
@@ -32,7 +32,7 @@ app = FastAPI(
     description=(
         "City helper for Almaty: users, calendar events, places with reviews and favorites, "
         "and trips that check the budget and block time in the calendar. "
-        "Data is stored in PostgreSQL (on first start: demo users 1 and 2, password almaty2026, and 8 places)."
+        "Data is stored in PostgreSQL. Log in with POST /auth/login, then press Authorize and paste the access_token. Demo accounts (password almaty2026): aliya@mail.kz, timur@mail.kz (users), admin@mail.kz (admin)."
     ),
     lifespan=lifespan,
 )
@@ -42,7 +42,7 @@ app = FastAPI(
 async def no_cache(request: Request, call_next):
     response = await call_next(request)
     # no-cache: the browser must ask us whether a page or script changed (unchanged ones get a short 304),
-    # otherwise it keeps showing old versions after an update. The calendar page sets its own "no-store".
+    # otherwise it keeps showing old versions after an update.
     if "cache-control" not in response.headers:
         response.headers["Cache-Control"] = "no-cache"
     return response

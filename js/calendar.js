@@ -1,4 +1,4 @@
-// Assignment 6: SKIP — the website, already defended
+// Assignment 7: SKIP — the website, already defended
 // Student 1: the calendar page. Month grid, weather in the cells, events of the chosen day, upcoming events.
 
 const TODAY = toIsoDate(new Date());

@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet (point 1: sqlalchemy, alembic, psycopg were added)
+# Assignment 7: DEFEND — Nurdaulet (pyjwt was added: JWT tokens)
 fastapi==0.143.0
 pydantic==2.13.4
 uvicorn==0.23.2
@@ -8,3 +8,5 @@ httpx==0.28.1
 sqlalchemy==2.1.8
 alembic==1.20.1
 psycopg[binary]==3.3.9
+# login tokens (JWT)
+pyjwt==2.15.1

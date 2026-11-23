@@ -1,4 +1,4 @@
-# Assignment 6: DEFEND — Nurdaulet (point 1: PostgreSQL in Docker, port 5433, volume pgdata)
+# Assignment 7: SKIP — unchanged (defended in assignment 6 or earlier)
 # PostgreSQL for almatyHelper. Start it with:  docker compose up -d db   (python run.py does this for you)
 # The data lives in the "pgdata" volume, so it survives restarts. To wipe it:  docker compose down -v
 # The user, password and database name are for local development only (the default DATABASE_URL matches them).

@@ -1,17 +1,14 @@
-# Assignment 6: SKIP — already defended in assignment 5; the only new thing is Depends(get_db, scope="function"): Nurdaulet explains it (point 6)
+# Assignment 7: DEFEND — Nurdaulet (the calendar page: the login check moved to js/auth.js, because the token lives in the browser, not in a cookie). The rest: SKIP
 """Nurdaulet: the website's pages. They are served by the same app as the API, so it is one website.
 
-The calendar is for logged-in users: without a valid session cookie the server sends you to the login page.
+The calendar is for logged-in users: js/auth.js sends you to the login page if you have no valid token.
+(The page itself holds no data; the data comes from the API, which checks the token.)
 """
 
 from pathlib import Path
 
-from fastapi import APIRouter, Cookie, Depends
-from fastapi.responses import FileResponse, RedirectResponse
-from sqlalchemy.orm import Session
-
-from app.db import get_db
-from app.services.auth import current_user
+from fastapi import APIRouter
+from fastapi.responses import FileResponse
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder, where index.html lives
 
@@ -41,8 +38,5 @@ def traffic_data():
 
 
 @router.get("/calendar.html")
-def calendar_page(session: str | None = Cookie(default=None), db: Session = Depends(get_db, scope="function")):
-    if current_user(db, session) is None:
-        return RedirectResponse("/login.html", status_code=303)
-    # no-store: the browser must ask us every time, otherwise it shows its saved copy even after logout
-    return FileResponse(ROOT / "calendar.html", headers={"Cache-Control": "no-store"})
+def calendar_page():
+    return FileResponse(ROOT / "calendar.html")
