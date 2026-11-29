@@ -1,4 +1,4 @@
-# Assignment 7: DEFEND — Akzhol (point 6: log_in_as gives the test client a user's token). The rest: SKIP
+# Assignment 7: SKIP — automated tests aren't presented (the teacher checks in Swagger); just run them before the defense
 """A fresh, empty database for tests: SQLite in memory, built from the same models as PostgreSQL.
 
 Tests don't need Docker this way. The real PostgreSQL path is checked by running the app (see README).

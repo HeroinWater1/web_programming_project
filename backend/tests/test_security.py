@@ -1,4 +1,4 @@
-# Assignment 7: DEFEND — Akzhol (point 6: who may do what — no token, another user, the owner, the admin)
+# Assignment 7: SKIP — automated tests aren't presented (the teacher checks in Swagger); just run them before the defense
 """Access rules. Demo accounts: Алия (user 1), Тимур (user 2), the admin (user 3).
 
 Run from the backend folder:   python -m tests.test_security

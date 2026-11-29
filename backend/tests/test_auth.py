@@ -1,4 +1,4 @@
-# Assignment 7: DEFEND — Nurdaulet (point 6: registration, login, tokens); Sakhi: test_password_is_stored_as_a_salted_hash
+# Assignment 7: SKIP — automated tests aren't presented (the teacher checks in Swagger); just run them before the defense
 """Register, login and the JWT token: with a valid token, without one, with a bad or expired one.
 
 Run from the backend folder:   python -m tests.test_auth
