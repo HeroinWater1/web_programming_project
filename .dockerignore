@@ -1,0 +1,8 @@
+# Not needed in the online app (and secrets must never go into it)
+.git
+.env
+js/config.js
+*.zip
+.vscode
+**/__pycache__
+data/db.json
