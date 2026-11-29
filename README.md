@@ -4,7 +4,14 @@ A city helper for people who live in Almaty: plan your days, find places, and kn
 
 **One app:** a FastAPI server (`backend/`) serves both the website (HTML, CSS, plain JavaScript) and its REST API, with sign-up, JWT login and access rules (user / admin). All data lives in **PostgreSQL** (SQLAlchemy models, Alembic migrations), running in Docker.
 
-## 🚀 How to run
+## 🌍 Live demo
+
+**https://web-production-b5b2cbeb.up.railway.app**: the website, the API and the database, all online.
+
+- Swagger: https://web-production-b5b2cbeb.up.railway.app/docs
+- Demo accounts (password `almaty2026`): `aliya@mail.kz`, `timur@mail.kz` (users), `admin@mail.kz` (admin). Or register your own.
+
+## 🚀 How to run (on your computer)
 
 1. Start **Docker Desktop** (it runs the PostgreSQL database).
 2. In the project folder:
@@ -28,6 +35,47 @@ The same by hand, from the project folder: `docker compose up -d db`, then `cd b
 - **2GIS key** (places and routes on the home page): copy `js/config.example.js` to `js/config.js` and put your key there (dev.2gis.com). Without it, the site still works and shows our own place list.
 
 **Tests** (from `backend/`): `python -m tests.test_models`, `python -m tests.test_api`, `python -m tests.test_auth`, `python -m tests.test_security`, `python -m tests.test_pages`. They run on a fresh in-memory SQLite database built from the same models (`tests/fresh_db.py`), so they don't need Docker and never touch your PostgreSQL data. `pytest` works too, if installed.
+
+## ☁️ Deployment (Railway)
+
+The whole app runs on **Railway**, one project with two services:
+
+| Service | What it is |
+|---|---|
+| `web` | our FastAPI app, built from the `Dockerfile`: it serves the website (pages, CSS, JS) **and** the API, on one address |
+| `Postgres` | Railway's PostgreSQL database |
+
+**How it starts** (`Dockerfile`): install `requirements.txt` → `alembic upgrade head` (creates or updates the tables in Railway's PostgreSQL) → `uvicorn` on the port Railway gives in `$PORT`. On the first start the app adds the demo data.
+
+**Environment variables** (set on the `web` service in Railway, never in the code):
+
+| Variable | Value | Used in |
+|---|---|---|
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`: a reference, Railway fills in the database address | `backend/app/db.py` |
+| `JWT_SECRET` | a long random string | `backend/app/security.py`: signs the login tokens |
+| `TWOGIS_KEY` | our 2GIS key | `backend/app/routers/pages.py`: served as `/js/config.js` |
+| `PORT` | set by Railway itself | `Dockerfile` |
+
+**Deploying a new version:** `railway up --service web` from the project folder (Railway CLI, after `railway login`).
+
+Because the website and the API share one address, the browser sends the JWT (`Authorization: Bearer …`) to the same server, and no CORS setup is needed.
+
+## 🐞 Debugging: problems we found and fixed
+
+| Problem | How we found it | Fix |
+|---|---|---|
+| Online, the app couldn't connect to the database: Railway gives `postgresql://…`, and SQLAlchemy then looks for the `psycopg2` driver, which we don't use | reading the database address format of the host, before the first deploy | `db.py` turns `postgresql://` / `postgres://` into `postgresql+psycopg://` (psycopg 3) |
+| An empty `DATABASE_URL` (a broken variable reference) crashed the app on start | a local run with the variable set but empty: `Could not parse SQLAlchemy URL` | an empty value falls back to the local database address |
+| Places and routes didn't work online: the 2GIS key lives in `js/config.js`, which is in `.gitignore`, so it never reached the server | the file list of the deployed app; `/js/config.js` was missing | the server builds `/js/config.js` from the `TWOGIS_KEY` variable |
+| Railway warned that `railway.json` (our start command) stops working on 2026-12-01, during our defense week | the Railway CLI warning during deploy | a standard `Dockerfile` instead |
+| Real API keys were inside an old zip in the first commit | checking every commit for key files before the first push to GitHub | the zip was removed from the history before publishing |
+| After an update the browser kept showing old pages and scripts | browser DevTools, Network tab: the old `weather.js` came from the cache | `Cache-Control: no-cache` on every response, and `?v=2` on script links |
+
+**Tools we used:** Railway build and runtime logs (`railway logs`: the migrations and the server start), browser DevTools (Network: status codes and the `Authorization` header; Console: JavaScript errors), Swagger (every endpoint with and without a token), and `curl` for quick checks of the live site.
+
+**AI assistance:** we used an AI assistant to read error messages and logs and to suggest fixes. Every suggestion was checked before keeping it: we ran it locally, then on the live site, and checked the status codes and the data in the database.
+
+**Checked on the live site:** register (201), the same email again (409), a short password (422), a wrong password (401), login → token, no token / a bad token (401), a calendar event (201), an overlapping event (409), another user's data (403), deleting your own account (204, after which the token no longer works).
 
 ---
 
