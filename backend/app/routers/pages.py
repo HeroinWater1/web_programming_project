@@ -5,10 +5,12 @@ The calendar is for logged-in users: js/auth.js sends you to the login page if y
 (The page itself holds no data; the data comes from the API, which checks the token.)
 """
 
+import json
+import os
 from pathlib import Path
 
 from fastapi import APIRouter
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder, where index.html lives
 
@@ -35,6 +37,18 @@ def register_page():
 def traffic_data():
     """The only file from data/ the website needs (js/transport.js). The rest of data/, like db.json, stays private."""
     return FileResponse(ROOT / "data" / "traffic.json")
+
+
+@router.get("/js/config.js")
+def keys_config():
+    """The 2GIS key for the browser. Online it comes from the TWOGIS_KEY environment variable (set on Railway),
+    because js/config.js is in .gitignore and never reaches the server. Locally the file is used as before.
+    Declared before the /js folder is mounted (main.py), so this route answers first."""
+    key = os.environ.get("TWOGIS_KEY")
+    if key is None and (ROOT / "js" / "config.js").exists():
+        return FileResponse(ROOT / "js" / "config.js")
+    # json.dumps puts the key in quotes safely; an empty key just means the site uses our own place list
+    return Response(f"const KEYS = {{ twoGis: {json.dumps(key or '')} }};\n", media_type="text/javascript")
 
 
 @router.get("/calendar.html")

@@ -11,7 +11,12 @@ from collections.abc import Iterator
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg://almaty:almaty@localhost:5433/almatyhelper")
+DATABASE_URL = os.environ.get("DATABASE_URL") or "postgresql+psycopg://almaty:almaty@localhost:5433/almatyhelper"
+# Railway (like most hosts) gives "postgresql://..." or "postgres://...". SQLAlchemy needs the driver name
+# to use psycopg 3 (installed); without it, it looks for psycopg2 (not installed) and fails on start.
+for prefix in ("postgresql://", "postgres://"):
+    if DATABASE_URL.startswith(prefix):
+        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(prefix):]
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
